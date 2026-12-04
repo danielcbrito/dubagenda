@@ -4,13 +4,13 @@ import { CLIENT_PIX_ENABLED, canBarberReceiveBookingPix, isClientPixAllowed, par
 
 describe('liberação global de PIX', () => {
   test('PIX está ativo para todos os clientes identificados', () => {
-    equal(CLIENT_PIX_ENABLED, false);
+    equal(CLIENT_PIX_ENABLED, true);
     equal(isClientPixAllowed('danielcbrito74@gmail.com', null), true);
-    equal(isClientPixAllowed('outro-cliente@example.com', null), false);
+    equal(isClientPixAllowed('outro-cliente@example.com', null), true);
   });
-  test('identifica a mesma conta pelo ID confirmado quando não há e-mail', () => {
+  test('qualquer cliente identificado pelo ID pode usar PIX', () => {
     equal(isClientPixAllowed(null, '5d574ff2-4b2f-49d4-b260-1516a389cd80'), true);
-    equal(isClientPixAllowed(null, 'aacff4be-266f-4a02-b1ce-b8d1ba642afc'), false);
+    equal(isClientPixAllowed(null, 'aacff4be-266f-4a02-b1ce-b8d1ba642afc'), true);
   });
   test('não libera PIX antes de identificar o cliente', () => {
     equal(isClientPixAllowed(null, null), false);

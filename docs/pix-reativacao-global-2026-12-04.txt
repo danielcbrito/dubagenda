@@ -1,0 +1,33 @@
+REATIVAÇÃO GLOBAL DO PIX — 04/12/2026
+
+USUÁRIO
+O PIX volta a ser oferecido a todos os clientes identificados, sem restrição ao e-mail danielcbrito74@gmail.com.
+A opção continua sujeita à configuração de pagamento do profissional e à existência de uma conta ou chave PIX elegível.
+
+FRONTEND
+A regra compartilhada isClientPixAllowed libera qualquer cliente identificado quando CLIENT_PIX_ENABLED está ativo.
+O agendamento e a renovação de plano usam a mesma regra, evitando divergência entre as telas.
+As respostas de configuração e Realtime preservam a identidade autenticada mais recente por atualizações funcionais de estado.
+
+BACKEND / N8N
+Nenhuma alteração no N8N ou no roteamento financeiro.
+A correção de compilação em wallet-operations apenas trata erros desconhecidos sem alterar regras de saldo ou pagamento.
+
+DATABASE SUPABASE
+Nenhuma alteração de schema, dados, RLS ou credenciais.
+
+SERVIÇOS EXTERNOS
+Nenhuma cobrança PIX foi criada durante a validação.
+Mercado Pago e Woovi continuam exigindo as contas aprovadas e credenciais já estabelecidas.
+
+FLUXOS CRÍTICOS E ERROS
+Agendamento: PIX aparece para todos os clientes identificados quando o profissional permite e pode receber.
+Renovação: PIX aparece para todos os clientes identificados pela mesma regra.
+Cliente ainda não identificado: PIX permanece oculto até a identificação.
+Profissional sem elegibilidade ou com PIX desativado: agendamento não oferece PIX.
+
+VALIDAÇÃO
+16 testes automatizados da regra de pagamento aprovados.
+Compilação automática do projeto: build OK.
+Limitação: não foi realizado pagamento PIX autenticado de ponta a ponta.
+Publicação do aplicativo não foi solicitada nem executada.
