@@ -7,6 +7,42 @@ interface UnifiedBookingPixResponse {
   };
 }
 
+interface BookingPixInput {
+  bookingData: {
+    servico_id: string;
+    barbeiro_id: string | null;
+    data: string;
+    hora: string;
+    duracao: number;
+    preco: number;
+    observacoes?: string;
+  };
+  tenantId: string | null;
+  serviceIds: string[];
+  rescheduleFromId?: string;
+  consumeRedemptionOnPaidBooking: boolean;
+}
+
+/** New bookings have no appointment ID: create-payment creates the hold first. */
+export function buildBookingPixRequest(input: BookingPixInput) {
+  if (!input.tenantId || !input.bookingData.barbeiro_id) {
+    throw new Error('Selecione uma barbearia e um profissional para gerar o PIX.');
+  }
+  return {
+    functionName: 'create-payment' as const,
+    body: {
+      bookingData: {
+        ...input.bookingData,
+        tenant_id: input.tenantId,
+        servico_ids: [...new Set(input.serviceIds)],
+      },
+      metodo: 'pix' as const,
+      rescheduleFromId: input.rescheduleFromId,
+      consumeRedemptionOnPaidBooking: input.consumeRedemptionOnPaidBooking,
+    },
+  };
+}
+
 /** Both gateways share woovi_charges tracking in the unified payment contract. */
 export function normalizeBookingPixCheckout(
   response: UnifiedBookingPixResponse | null | undefined,

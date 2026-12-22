@@ -1,3 +1,8 @@
+## Erro MISSING_FIELDS ao gerar PIX (2026-12-22)
+- [x] Trocar chamada de cobrança de agendamento existente pelo create-payment com reserva e contrato unificado.
+- [x] Remover a mesma chamada inválida de taxas; encaminhar à tela de pendências existente.
+- [x] Testar solicitação e checkout em navegador com respostas simuladas; 83 testes aprovados e compilação sem erros. Cobrança real aguarda sessão autenticada no Supabase externo.
+
 ## PIX de agendamento — Mercado Pago e Woovi (2026-11-26)
 - [x] Corrigir serviço publicado que rejeita conta Mercado Pago aprovada; 81 testes da aplicação + 5 Deno aprovados, versão publicada conferida e reserva órfã não paga liberada.
 - [x] Consultar elegibilidade da conta aprovada sem expor dados financeiros.
