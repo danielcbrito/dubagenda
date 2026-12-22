@@ -54,3 +54,11 @@ PIX DE AGENDAMENTO — HORÁRIO RESERVADO E ALMOÇO (2026-12-22)
    - Nenhum pagamento bancário real foi feito.
    - O agendamento de teste 7d679251 (30/12 15:00, pagamento na barbearia)
      criado às 19:39 UTC permanece na agenda do Túlio.
+
+7. CONFERÊNCIA DA VERSÃO PUBLICADA DE validate-appointment (19:45 UTC)
+   Chamada de teste (somente leitura) para 30/12 09:20, Túlio:
+   {"valid": false, "message": "Horário fora do expediente. Funcionamento: 09:30 às 20:00."}
+   A versão publicada não é a do repositório e usa só o horário pessoal.
+   Divergência em aberto: unidade abre 09:20, horário pessoal 09:30.
+   Demais criadores de reserva (woovi-create-charge, create-checkout,
+   efi-create-pix-charge) não são chamados por este aplicativo.

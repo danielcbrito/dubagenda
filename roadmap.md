@@ -1,7 +1,7 @@
 ## Horário reservado e almoço ao gerar PIX (2026-12-22)
 - [x] Reserva PIX do próprio cliente para o mesmo pedido é retomada; falha ao gerar o código libera o horário.
 - [x] Grade do cliente e create-payment usam a mesma regra: unidade mais recente define o expediente, almoço do profissional é mantido quando a unidade não define almoço.
-- [ ] validate-appointment (plano, fidelidade e carteira) ainda usa só o horário pessoal do profissional e o código do repositório reatribui uma constante; versão publicada não confirmada, não alterado.
+- [ ] validate-appointment (plano, fidelidade e carteira): versão publicada difere do repositório e recusa 09:20 de quarta do Túlio ("Funcionamento: 09:30 às 20:00") que a grade oferece; aguarda decisão do horário correto e a fonte publicada, não alterado.
 - [ ] Validar PIX real do Túlio: aguarda tentativa no aplicativo.
 
 ## PIX do titular da conta principal Woovi (2026-12-22)
