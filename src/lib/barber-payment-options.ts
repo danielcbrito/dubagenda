@@ -11,12 +11,15 @@ export function isClientPixAllowed(email: string | null, userId: string | null):
   return email?.trim().toLowerCase() === PIX_ALLOWED_EMAIL || userId === PIX_ALLOWED_USER_ID;
 }
 
-/** Only approved supported accounts or an existing Woovi key enable booking PIX. */
+/**
+ * Only an approved supported account enables booking PIX, matching create-payment:
+ * a Woovi key alone is not enough and would offer a PIX the server always refuses.
+ */
 export function canBarberReceiveBookingPix(
-  wooviKey: string | null | undefined,
+  _wooviKey: string | null | undefined,
   accounts: ReadonlyArray<{ status: string; provider: string }>,
 ): boolean {
-  return Boolean(wooviKey?.trim()) || accounts.some(
+  return accounts.some(
     account => account.status === 'approved' && ['mercadopago', 'woovi'].includes(account.provider),
   );
 }

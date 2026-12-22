@@ -24,8 +24,10 @@ describe('elegibilidade PIX do profissional', () => {
   test('Woovi aprovado sem chave legada pode receber PIX', () => {
     equal(canBarberReceiveBookingPix(null, [{ status: 'approved', provider: 'woovi' }]), true);
   });
-  test('chave Woovi preenchida permite PIX sem conta aprovada', () => {
-    equal(canBarberReceiveBookingPix('barber@example.com', []), true);
+  test('chave Woovi sem conta aprovada não oferece PIX, pois o servidor recusaria a cobrança', () => {
+    equal(canBarberReceiveBookingPix('barber@example.com', []), false);
+    equal(canBarberReceiveBookingPix('barber@example.com', [{ status: 'draft', provider: 'woovi' }]), false);
+    equal(canBarberReceiveBookingPix('barber@example.com', [{ status: 'approved', provider: 'woovi' }]), true);
   });
   test('contas pendentes, rejeitadas ou provedores desconhecidos não permitem PIX', () => {
     equal(canBarberReceiveBookingPix(null, [{ status: 'pending', provider: 'mercadopago' }, { status: 'rejected', provider: 'woovi' }, { status: 'approved', provider: 'other' }]), false);

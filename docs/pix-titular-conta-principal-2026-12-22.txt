@@ -40,3 +40,18 @@ PIX DE AGENDAMENTO — TITULAR DA CONTA PRINCIPAL WOOVI (2026-12-22)
    - Nenhum pagamento bancário real foi feito nesta validação.
    - Demais barbeiros Woovi em "draft" (Júnior e outros) seguem sem PIX até
      concluírem a conta própria no App do Barbeiro.
+
+7. REVISÃO DOS DEMAIS CAMINHOS DE PIX (lidos em 22/12)
+   - ClienteAgendar -> create-payment: corrigido (item 3).
+   - Exibição da opção PIX (useBookingPixEligibility / canBarberReceiveBookingPix):
+     oferecia PIX a quem só tinha chave Woovi, sem conta aprovada; o servidor
+     recusava com 409. Agora só aparece com conta aprovada. Afeta hoje o
+     profissional 5973f30c (conta em "draft"): PIX some até a conta ser aprovada.
+   - ClientePixCheckout: acompanha woovi_charges por correlation_id; não depende
+     de credencial. OK.
+   - woovi-webhook (book-/sub-): confirma pela cobrança local; conta principal. OK.
+   - create-subscription-pix, cancellation-debt, woovi-create-charge,
+     wallet-operations: usam a credencial principal + chave PIX do barbeiro;
+     o Túlio tem chave cadastrada. OK para ele.
+   - renew-subscription: continua no gateway antigo (Asaas) e exige usar todos
+     os cortes antes de renovar por PIX. Pendência já conhecida, não alterada.
