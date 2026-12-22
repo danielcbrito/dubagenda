@@ -3,11 +3,13 @@ import { createWooviCharge } from '../_shared/woovi-charge.ts';
 import { resolveBookingPixReceiver } from '../_shared/booking-payment-receiver.ts';
 import { BookingPixAccountError } from '../_shared/booking-payment-route.ts';
 import { assertWooviMethod } from '../_shared/woovi-payment-policy.ts';
+import { resolveBarberDayHours } from '../_shared/business-hours.ts';
+import { findReusableHold, hasPixCheckout } from '../_shared/booking-hold.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.0";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'X-Payment-Version': 'booking-pix-main-woovi-holder-2026-12-22',
+  'X-Payment-Version': 'booking-pix-hold-reuse-hours-2026-12-22',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
@@ -77,7 +79,8 @@ async function checkTimeSlotAvailability(
   hora: string,
   duracao: number,
   excludeAppointmentId?: string,
-  barbeiro_id?: string | null
+  barbeiro_id?: string | null,
+  excludePendingId?: string | null
 ): Promise<{ available: boolean; message: string }> {
 
   console.log('[checkTimeSlotAvailability] Verificando:', { data, hora, duracao, excludeAppointmentId, barbeiro_id });
@@ -89,14 +92,16 @@ async function checkTimeSlotAvailability(
   const appointmentDate = new Date(data + 'T12:00:00');
   const dayOfWeek = appointmentDate.getDay();
   let tenantId: string | null = null;
+  let unidadeId: string | null = null;
 
   if (barbeiro_id) {
     const { data: barberScope } = await supabase
       .from('barbeiros')
-      .select('tenant_id')
+      .select('tenant_id, unidade_id')
       .eq('id', barbeiro_id)
       .maybeSingle();
     tenantId = barberScope?.tenant_id ?? null;
+    unidadeId = barberScope?.unidade_id ?? null;
   }
 
   // Buscar configurações de horário com hierarquia completa:
@@ -128,7 +133,18 @@ async function checkTimeSlotAvailability(
 
   // 2.5) Config base da barbearia / unidade (prioridade multi-tenant sobre global legado)
   let storeConfig: any = null;
-  if (tenantId) {
+  let unitDayConfig: any = null;
+  if (unidadeId) {
+    // Mesma ordem da grade do cliente: primeiro a unidade do próprio profissional.
+    const { data: ownUnitConfig } = await supabase
+      .from('configuracoes_horario_unidade')
+      .select('*')
+      .eq('unidade_id', unidadeId)
+      .eq('dia_semana', dayOfWeek)
+      .maybeSingle();
+    if (ownUnitConfig) { storeConfig = ownUnitConfig; unitDayConfig = ownUnitConfig; }
+  }
+  if (!storeConfig && tenantId) {
     const { data: unitConfig } = await supabase
       .from('configuracoes_horario_unidade')
       .select('*')
@@ -137,7 +153,7 @@ async function checkTimeSlotAvailability(
       .order('unidade_id', { nullsFirst: false })
       .limit(1)
       .maybeSingle();
-    if (unitConfig) storeConfig = unitConfig;
+    if (unitConfig) { storeConfig = unitConfig; unitDayConfig = unitConfig; }
   }
   if (!storeConfig) {
     const { data: globalConfig } = await supabase
@@ -162,11 +178,13 @@ async function checkTimeSlotAvailability(
       .eq('dia_semana', dayOfWeek)
       .maybeSingle();
     if (barbeiroConfig) {
-      if (barbeiroConfig.aberto === false) {
+      // A grade do cliente usa a configuração alterada por último; a conferência final segue a mesma regra.
+      const resolved = resolveBarberDayHours(barbeiroConfig, unitDayConfig);
+      if (resolved.aberto === false) {
         return { available: false, message: 'O profissional não atende neste dia.' };
       }
-      config = barbeiroConfig;
-      configSource = 'config barbeiro';
+      config = resolved;
+      configSource = resolved === barbeiroConfig ? 'config barbeiro' : 'config unidade (mais recente)';
     }
   }
 
@@ -273,6 +291,7 @@ async function checkTimeSlotAvailability(
     .eq('data', data)
     .gt('expires_at', new Date().toISOString());
   if (barbeiro_id) pendingQuery = pendingQuery.eq('barbeiro_id', barbeiro_id);
+  if (excludePendingId) pendingQuery = pendingQuery.neq('id', excludePendingId);
 
   const { data: pendingBookings } = await pendingQuery;
 
@@ -387,6 +406,23 @@ serve(async (req) => {
       ? await resolveBookingPixReceiver(supabase, bookingData.barbeiro_id, barber.tenant_id)
       : undefined;
 
+    // A reserva do próprio cliente para o mesmo pedido é retomada, nunca tratada como horário ocupado.
+    let reusableHold: any = null;
+    if (metodo === 'pix') {
+      const { data: ownHolds, error: ownHoldsError } = await supabase.from('pending_bookings').select('*')
+        .eq('user_id', user.id).eq('barbeiro_id', bookingData.barbeiro_id).eq('data', bookingData.data)
+        .gt('expires_at', new Date().toISOString());
+      if (ownHoldsError) throw ownHoldsError;
+      reusableHold = findReusableHold(ownHolds ?? [], bookingData);
+      if (hasPixCheckout(reusableHold)) {
+        return new Response(JSON.stringify({ success: true, paymentMethod: 'pix',
+          pendingBookingId: reusableHold.id, pendingBooking: reusableHold,
+          wooviPayment: { id: reusableHold.payment_intent_id, status: 'ACTIVE', value: Number(reusableHold.preco),
+            pixQrCode: { encodedImage: reusableHold.pix_qr_code ?? '', payload: reusableHold.pix_payload } },
+        }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+    }
+
     console.log('Received payment request:', { bookingData, metodo, hasCustomerInfo: !!customerInfo, hasCardInfo: !!cardInfo, isRescheduling: !!rescheduleFromId });
 
     // ============================================
@@ -400,7 +436,8 @@ serve(async (req) => {
       bookingData.hora,
       bookingData.duracao,
       rescheduleFromId, // Excluir agendamento atual se for reagendamento
-      bookingData.barbeiro_id // Filtrar por barbeiro para isolamento
+      bookingData.barbeiro_id, // Filtrar por barbeiro para isolamento
+      reusableHold?.id
     );
 
     if (!availability.available) {
@@ -595,7 +632,11 @@ serve(async (req) => {
     // For PIX and Card, create pending booking first
     console.log('Creating pending booking for PIX/Card payment');
 
-    const { data: pendingBooking, error: pendingError } = await supabase
+    const { data: pendingBooking, error: pendingError } = reusableHold
+      ? await supabase.from('pending_bookings')
+        .update({ expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString() })
+        .eq('id', reusableHold.id).eq('user_id', user.id).select().single()
+      : await supabase
       .from('pending_bookings')
       .insert({
         user_id: user.id,
@@ -619,12 +660,21 @@ serve(async (req) => {
     console.log('Pending booking created:', pendingBooking.id);
 
     if (!bookingData.barbeiro_id) throw new Error('Barbeiro obrigatório');
-    const wooviPayment = await createWooviCharge(supabase, {
-      correlationID: `book-${pendingBooking.id}`, userId: user.id,
-      barberId: bookingData.barbeiro_id, tenantId: barber.tenant_id, receiver: pixReceiver, amount: pendingBooking.preco,
-      comment: `Reserva ${pendingBooking.id.slice(0, 8)}`,
-      target: { pending_booking_id: pendingBooking.id, metadata: { reschedule_from_id: rescheduleFromId ?? null, consume_redemption_on_paid_booking: !!consumeRedemptionOnPaidBooking } },
-    });
+    let wooviPayment: Awaited<ReturnType<typeof createWooviCharge>>;
+    try {
+      wooviPayment = await createWooviCharge(supabase, {
+        correlationID: `book-${pendingBooking.id}`, userId: user.id,
+        barberId: bookingData.barbeiro_id, tenantId: barber.tenant_id, receiver: pixReceiver, amount: pendingBooking.preco,
+        comment: `Reserva ${pendingBooking.id.slice(0, 8)}`,
+        target: { pending_booking_id: pendingBooking.id, metadata: { reschedule_from_id: rescheduleFromId ?? null, consume_redemption_on_paid_booking: !!consumeRedemptionOnPaidBooking } },
+      });
+    } catch (chargeError) {
+      // Sem código PIX entregue, o cliente não tem como pagar: libera o horário em vez de prendê-lo por 30 minutos.
+      const { error: releaseError } = await supabase.from('pending_bookings').delete()
+        .eq('id', pendingBooking.id).is('pix_payload', null);
+      if (releaseError) console.error('Failed to release unpaid hold:', releaseError);
+      throw chargeError;
+    }
     const { error: saveError } = await supabase.from('pending_bookings').update({
       payment_intent_id: wooviPayment.id,
       pix_qr_code: wooviPayment.pixQrCode.encodedImage,

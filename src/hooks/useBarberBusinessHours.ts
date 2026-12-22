@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { resolveBarberDayHours } from "@/lib/business-hours";
 
 export interface BusinessHoursConfig {
   aberto: boolean;
@@ -115,7 +116,7 @@ export function useBarberBusinessHours(date: Date, barbeiroId: string | null) {
           const unitUpdated = unidadeConfig.updated_at ? new Date(unidadeConfig.updated_at).getTime() : 0;
 
           if (unitUpdated > barberUpdated) {
-            sourceData = unidadeConfig;
+            sourceData = resolveBarberDayHours(barberDayConfig, unidadeConfig);
             configSource = "CONFIG UNIDADE (mais recente)";
           } else {
             sourceData = barberDayConfig;

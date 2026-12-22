@@ -171,3 +171,33 @@ Deno.test('other professionals never receive through the main Woovi account', ()
   assertEquals(resolveWooviCredential('0ee2c3be-9ef4-4933-83c7-bded1141e5c5', '  ', 'main-app'), null);
   assertEquals(resolveWooviCredential('0ee2c3be-9ef4-4933-83c7-bded1141e5c5', 'own-app', 'main-app'), 'own-app');
 });
+
+import { resolveBarberDayHours } from '../_shared/business-hours.ts';
+import { findReusableHold, hasPixCheckout } from '../_shared/booking-hold.ts';
+
+Deno.test('newer unit hours win but the professional keeps his own lunch when the unit has none', () => {
+  const barber = { aberto: true, hora_abertura: '09:30', hora_fechamento: '20:00', hora_almoco_inicio: '13:30', hora_almoco_fim: '14:30', updated_at: '2026-08-02T22:16:37Z' };
+  const unit = { aberto: true, hora_abertura: '09:20:00', hora_fechamento: '20:00:00', hora_almoco_inicio: null, hora_almoco_fim: null, updated_at: '2026-12-01T16:51:16Z' };
+  const resolved = resolveBarberDayHours(barber, unit);
+  assertEquals([resolved.hora_abertura, resolved.hora_almoco_inicio, resolved.hora_almoco_fim], ['09:20:00', '13:30', '14:30']);
+  const unitLunch = resolveBarberDayHours(barber, { ...unit, hora_almoco_inicio: '12:00', hora_almoco_fim: '13:00' });
+  assertEquals([unitLunch.hora_almoco_inicio, unitLunch.hora_almoco_fim], ['12:00', '13:00']);
+});
+
+Deno.test('older or missing unit hours leave the professional schedule untouched', () => {
+  const barber = { hora_abertura: '09:30', hora_almoco_inicio: '13:30', hora_almoco_fim: '14:30', updated_at: '2026-08-02T22:16:37Z' };
+  assertEquals(resolveBarberDayHours(barber, null), barber);
+  assertEquals(resolveBarberDayHours(barber, { hora_abertura: '08:00', updated_at: '2026-01-01T00:00:00Z' }), barber);
+});
+
+Deno.test('own PIX hold is reused only for the identical request', () => {
+  const hold = { id: 'h1', servico_id: 's1', hora: '12:20:00', duracao: 40, preco: '35', payment_method: 'pix', pix_payload: null, payment_intent_id: null };
+  const request = { servico_id: 's1', hora: '12:20', duracao: 40, preco: 35 };
+  assertEquals(findReusableHold([hold], request)?.id, 'h1');
+  assertEquals(hasPixCheckout(hold), false);
+  assertEquals(hasPixCheckout({ ...hold, pix_payload: 'br-code', payment_intent_id: 'book-h1' }), true);
+  assertEquals(findReusableHold([hold], { ...request, hora: '12:40' }), null);
+  assertEquals(findReusableHold([hold], { ...request, preco: 40 }), null);
+  assertEquals(findReusableHold([hold], { ...request, servico_id: 's2' }), null);
+  assertEquals(findReusableHold([{ ...hold, payment_method: 'card' }], request), null);
+});
