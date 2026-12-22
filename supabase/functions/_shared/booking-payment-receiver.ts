@@ -1,5 +1,5 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { selectBookingPixProvider, BookingPixAccountError } from './booking-payment-route.ts';
+import { selectBookingPixProvider, BookingPixAccountError, resolveWooviCredential } from './booking-payment-route.ts';
 import { sellerToken } from './mercadopago-seller.ts';
 
 export async function resolveBookingPixReceiver(admin: SupabaseClient<any>, barberId: string, tenantId: string) {
@@ -16,7 +16,7 @@ export async function resolveBookingPixReceiver(admin: SupabaseClient<any>, barb
     const { data, error } = await admin.from('barber_payment_credentials').select('app_id')
       .eq('barbeiro_id', barberId).maybeSingle();
     if (error) throw new Error('Não foi possível consultar a conexão Woovi.');
-    credential = data?.app_id?.trim() || null;
+    credential = resolveWooviCredential(barberId, data?.app_id, Deno.env.get('ID_DO_APLICATIVO_WOOVI'));
   }
   const provider = selectBookingPixProvider(account, account.provider === 'mercadopago' && !!credential,
     account.provider === 'woovi' && !!credential);

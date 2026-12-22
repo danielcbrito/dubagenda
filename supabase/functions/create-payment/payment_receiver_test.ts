@@ -1,7 +1,7 @@
 import { assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { resolveBookingPixReceiver } from '../_shared/booking-payment-receiver.ts';
 import { createWooviCharge } from '../_shared/woovi-charge.ts';
-import { BookingPixAccountError } from '../_shared/booking-payment-route.ts';
+import { BookingPixAccountError, resolveWooviCredential, MAIN_WOOVI_ACCOUNT_BARBER_ID } from '../_shared/booking-payment-route.ts';
 import { WooviError } from '../_shared/woovi-client.ts';
 
 function mockAdmin(status = 'approved', provider = 'mercadopago') {
@@ -159,4 +159,15 @@ Deno.test('Woovi unrelated 400 or network failure never creates a second charge'
       assertEquals(calls, 1);
     }
   } finally { globalThis.fetch = originalFetch; }
+});
+Deno.test('main Woovi credential is used only by its own account holder', () => {
+  assertEquals(resolveWooviCredential(MAIN_WOOVI_ACCOUNT_BARBER_ID, null, ' main-app '), 'main-app');
+  assertEquals(resolveWooviCredential(MAIN_WOOVI_ACCOUNT_BARBER_ID, 'own-app', 'main-app'), 'own-app');
+  assertEquals(resolveWooviCredential(MAIN_WOOVI_ACCOUNT_BARBER_ID, null, undefined), null);
+});
+
+Deno.test('other professionals never receive through the main Woovi account', () => {
+  assertEquals(resolveWooviCredential('0ee2c3be-9ef4-4933-83c7-bded1141e5c5', null, 'main-app'), null);
+  assertEquals(resolveWooviCredential('0ee2c3be-9ef4-4933-83c7-bded1141e5c5', '  ', 'main-app'), null);
+  assertEquals(resolveWooviCredential('0ee2c3be-9ef4-4933-83c7-bded1141e5c5', 'own-app', 'main-app'), 'own-app');
 });

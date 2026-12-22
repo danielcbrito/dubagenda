@@ -1,0 +1,42 @@
+PIX DE AGENDAMENTO — TITULAR DA CONTA PRINCIPAL WOOVI (2026-12-22)
+
+1. SINTOMA (camada Usuário)
+   Cliente escolhe PIX ao agendar com o Túlio e recebe:
+   409 BARBER_PIX_ACCOUNT_UNAVAILABLE — "A conta do profissional precisa ser
+   reconectada no aplicativo do barbeiro."
+
+2. CAUSA CONFIRMADA (camada Banco de Dados)
+   barber_payment_accounts: Túlio (767c51a7-7323-4933-8fc5-9a666f6baa7c)
+     provider = woovi, status = approved (ajustado em 22/12 19:32 UTC).
+   barber_payment_credentials: nenhuma linha para ele.
+   No App do Barbeiro, o Túlio pula a tela de conta própria
+   (MAIN_ACCOUNT_BARBER_ID), então nunca gravou credencial individual.
+   O serviço exigia credencial individual e parava antes de criar a cobrança.
+
+3. CORREÇÃO (camada Backend — Edge Function create-payment)
+   _shared/booking-payment-route.ts
+     MAIN_WOOVI_ACCOUNT_BARBER_ID e resolveWooviCredential():
+       - credencial própria sempre tem prioridade;
+       - credencial principal (segredo ID_DO_APLICATIVO_WOOVI) só é devolvida
+         ao titular da conta principal;
+       - qualquer outro profissional sem credencial continua bloqueado (409).
+   _shared/booking-payment-receiver.ts passa a usar esse helper.
+   Versão: X-Payment-Version = booking-pix-main-woovi-holder-2026-12-22.
+
+4. FLUXO
+   Cliente -> ClienteAgendar -> create-payment
+     -> valida serviço/preço/tenant
+     -> resolveBookingPixReceiver (conta aprovada + credencial)
+     -> pending_bookings (reserva) -> Woovi GET/POST charge (conta principal)
+     -> checkout PIX -> woovi-webhook (book-<id>) cria o agendamento.
+
+5. CAMINHOS DE ERRO
+   - Conta não aprovada: 409, sem reserva.
+   - Profissional Woovi sem credencial e que não é o titular: 409, sem reserva.
+   - Segredo ID_DO_APLICATIVO_WOOVI ausente: 409, sem reserva.
+   - Mercado Pago: inalterado (token do vendedor).
+
+6. LIMITAÇÕES
+   - Nenhum pagamento bancário real foi feito nesta validação.
+   - Demais barbeiros Woovi em "draft" (Júnior e outros) seguem sem PIX até
+     concluírem a conta própria no App do Barbeiro.

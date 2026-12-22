@@ -1,3 +1,8 @@
+## PIX do titular da conta principal Woovi (2026-12-22)
+- [x] Conta do Túlio aprovada, mas sem credencial própria: usar a credencial principal apenas para o titular dela.
+- [x] Testes de regra: outros profissionais nunca recebem pela conta principal.
+- [ ] Validar pagamento bancário real: aguarda tentativa do cliente no aplicativo.
+
 ## Woovi: cobrança não encontrada ao gerar PIX (2026-12-22)
 - [x] Identificar consulta de cobrança inexistente retornando 400, sem executar criação.
 - [x] 13 testes Deno e 83 testes da aplicação aprovados: criação após 400/404, reutilização e rejeição de outros erros sem troca de conta.
