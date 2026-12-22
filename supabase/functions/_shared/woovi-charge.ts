@@ -1,5 +1,5 @@
 import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { wooviFetch, WooviError } from './woovi-client.ts';
+import { wooviFetch, isWooviChargeNotFound } from './woovi-client.ts';
 import { resolveBookingPixReceiver } from './booking-payment-receiver.ts';
 import { mpFetch } from './mercadopago-seller.ts';
 
@@ -34,10 +34,8 @@ export async function createWooviCharge(admin: SupabaseClient<any>, input: Charg
   try {
     response = await wooviFetch<ChargeResponse>(`/api/v1/charge/${encodeURIComponent(input.correlationID)}`, { appId: ownAppId });
   } catch (error) {
-    if (!(error instanceof WooviError) || error.status !== 404) throw error;
-    // Taxa bancária fixa cobrada pela Woovi em cada Pix (R$ 0,50).
-    // Descontada do split da subconta do barbeiro para que cada profissional
-    // pague a taxa do seu próprio Pix recebido e mantenha o caixa equilibrado.
+    if (!isWooviChargeNotFound(error)) throw error;
+    // Create only after an authoritative absence, with the same ID and own receiver.
     response = await wooviFetch<ChargeResponse>('/api/v1/charge', { method: 'POST', appId: ownAppId, body: { correlationID: input.correlationID, value: cents, comment: input.comment } });
   }
   const charge = response.charge;

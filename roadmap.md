@@ -1,3 +1,8 @@
+## Woovi: cobrança não encontrada ao gerar PIX (2026-12-22)
+- [x] Identificar consulta de cobrança inexistente retornando 400, sem executar criação.
+- [x] 13 testes Deno e 83 testes da aplicação aprovados: criação após 400/404, reutilização e rejeição de outros erros sem troca de conta.
+- [x] Serviço disponibilizado e versão remota conferida; navegador validou o helper real com banco simulado e checkout pendente. Pagamento bancário real não realizado.
+
 ## Erro MISSING_FIELDS ao gerar PIX (2026-12-22)
 - [x] Trocar chamada de cobrança de agendamento existente pelo create-payment com reserva e contrato unificado.
 - [x] Remover a mesma chamada inválida de taxas; encaminhar à tela de pendências existente.

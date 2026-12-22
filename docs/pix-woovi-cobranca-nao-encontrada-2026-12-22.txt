@@ -1,0 +1,53 @@
+REGRA
+Ao gerar um novo PIX, se a Woovi confirmar que a cobrança ainda não existe,
+o sistema deve criá-la com a mesma referência e conta do profissional.
+Ausência de cobrança não significa pagamento confirmado. Erros de autenticação,
+valor inválido, indisponibilidade e rede não autorizam criar outra cobrança.
+
+CAUSA CONFIRMADA
+Logs de create-payment em 22/12/2026 às 19:19 UTC mostram a consulta Woovi
+retornando HTTP 400 e {error: "Cobrança não encontrada"}.
+O helper compartilhado criava a cobrança somente após HTTP 404.
+A versão canônica consultada do aplicativo BarbeirosDUB (f0f1cf4d) tem a
+mesma condição. O snapshot foi apenas lido, não alterado.
+
+CORREÇÃO
+Reconhecer 404 ou 400 com a mensagem exata de ausência, por corpo da resposta.
+Após ausência, executar POST com a mesma correlationID, valor e credencial.
+Preservar a validação de valor, o registro local e o status pendente.
+Não acrescentar fallback para conta principal ou outro provedor.
+Disponibilizada create-payment; versão remota verificada por OPTIONS:
+booking-pix-woovi-not-found-2026-12-22.
+
+CAMINHOS REVISADOS POR LEITURA DE CÓDIGO
+1. ClienteAgendar: geração PIX e reagendamento usam create-payment e o mesmo
+   helper corrigido. Pagamento presencial usa ramo separado.
+2. ClientePixCheckout: exibe o payload retornado e consulta woovi_charges;
+   não realiza consulta bancária anterior à criação. Não repete a falha.
+3. woovi-create-charge: cobrança legada realiza POST direto; não depende de
+   consulta com 404 para criar. Não repete esta condição defeituosa.
+4. ClienteAssinar / create-subscription-pix: criação de plano realiza POST
+   direto à Woovi. Não repete esta condição defeituosa.
+5. RenovacaoSheet / renew-subscription: renovação usa Asaas, com criação
+   seguida de consulta do QR; não usa a consulta Woovi afetada.
+6. ClienteCarteira / cancellation-debt: taxa executa POST antes da consulta
+   de recuperação; o status não gera outra cobrança. Não repete a falha.
+7. wallet-operations: recarga usa Asaas e reembolso usa endpoint próprio;
+   não passa pelo helper de criação Woovi.
+8. woovi-webhook / debt-payment / check-subscription-pix: confirmação e
+   reconciliação, não criação por ausência. Não alterados nesta correção.
+9. cleanup-pending-payments: cancelamento e limpeza legados Asaas;
+   sua condição 404 é de exclusão, não criação. Não alterada.
+10. Busca no histórico de migrações não encontrou chamadas de criação
+    /api/v1/charge nem wooviFetch; nenhuma função SQL alterada.
+
+VALIDAÇÃO
+13 testes Deno aprovados: conta própria, isolamento, Mercado Pago, Woovi
+400/404, reutilização 200, falhas 401/403/422/500, outro 400 e falha de rede.
+83 testes da aplicação aprovados. Compilação da plataforma: build OK.
+Navegador 1280x1800: formulário real e checkout real, resposta create-payment
+produzida pelo helper real contra banco simulado (GET 400 seguido de POST).
+Checkout exibiu PIX Copia e Cola e Aguardando Pagamento.
+Nenhuma cobrança bancária real, confirmação, reembolso ou alteração de
+agendamento existente foi realizada. Registros pagos permanecem intactos.
+Outros caminhos foram revisados por leitura, não executados com contas reais.
