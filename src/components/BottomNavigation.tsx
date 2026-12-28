@@ -156,14 +156,14 @@ export function BottomNavigation() {
           aria-hidden="true"
         />
 
-        {/* Inverted Corners (Curvinhas ao contrário nas laterais) */}
-        <div className="absolute -top-[20px] left-0 w-full flex justify-between pointer-events-none">
+        {/* Inverted Corners (Curvinhas contínuas sem costura/linha horizontal) */}
+        <div className="absolute -top-[18px] left-0 w-full flex justify-between pointer-events-none select-none">
           {/* Left Corner */}
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-[#0A0A0A]">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" className="block text-[#0A0A0A]">
             <path d="M0 24V0C0 13.2548 10.7452 24 24 24H0Z" fill="currentColor" />
           </svg>
           {/* Right Corner */}
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-[#0A0A0A]">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" className="block text-[#0A0A0A]">
             <path d="M24 24V0C24 13.2548 13.2548 24 0 24H24Z" fill="currentColor" />
           </svg>
         </div>

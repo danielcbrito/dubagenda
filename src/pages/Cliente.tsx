@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Calendar, Crown, Store, ChevronRight, Scissors, MapPin, Search, Clock, Star, AlertTriangle } from "lucide-react";
+import { Calendar, ArrowRight, Crown, Store, ChevronRight, Scissors, MapPin, Search, Clock, Star, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { useDataError } from "@/hooks/useDataError";
 import { useBlockedBarbers } from "@/hooks/useBlockedBarbers";
@@ -30,6 +30,7 @@ import { ClientHeader } from "@/components/client/ClientHeader";
 import { LoyaltyCard } from "@/components/client/LoyaltyCard";
 import { PlanTrackerCard } from "@/components/client/PlanTrackerCard";
 import { HomeAdRotator } from "@/components/client/HomeAdRotator";
+import { HomePlansCard } from "@/components/client/HomePlansCard";
 import { useHomeAds } from "@/hooks/useHomeAds";
 import { PlanExpiredView } from "@/components/client/PlanExpiredView";
 import { PlanExpiredBanner } from "@/components/client/PlanExpiredBanner";
@@ -192,6 +193,7 @@ const fetchLoyaltyData = async (userId: string, tenantId: string | null) => {
     pontosNecessariosResult,
     activeSubResult,
     pendingSubResult,
+    shopPlansResult,
   ] = await Promise.all([
     supabase.rpc('get_user_available_credits', { p_user_id: userId }),
     supabase.from("pontos").select("pontos").eq("user_id", userId).maybeSingle(),
@@ -225,6 +227,15 @@ const fetchLoyaltyData = async (userId: string, tenantId: string | null) => {
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    // Check if current barbershop has active plans (read-only availability check)
+    tenantId
+      ? supabase
+        .from("planos")
+        .select("id, nome, preco_mensal, limite_agendamentos_mes")
+        .eq("ativo", true)
+        .eq("tenant_id", tenantId)
+        .order("preco_mensal", { ascending: true })
+      : Promise.resolve({ data: [] as any[], error: null } as any),
   ]);
 
   const points = pontosResult.data?.pontos || 0;
@@ -237,6 +248,10 @@ const fetchLoyaltyData = async (userId: string, tenantId: string | null) => {
   }
 
   const loyaltyEnabled = !!tenantId && !!pontosNecessariosResult.data;
+  const activeShopPlans = (shopPlansResult?.data || []) as any[];
+  const lowestActivePlan = activeShopPlans[0] ?? null;
+  const plansEnabled = !!tenantId && activeShopPlans.length > 0;
+  const plansCount = activeShopPlans.length;
   const pontosNecessarios = (pontosNecessariosResult.data?.pontos_necessarios && pontosNecessariosResult.data.pontos_necessarios >= 2)
     ? pontosNecessariosResult.data.pontos_necessarios
     : 8;
@@ -356,6 +371,9 @@ const fetchLoyaltyData = async (userId: string, tenantId: string | null) => {
     planUsageCount,
     pontosNecessarios,
     loyaltyEnabled,
+    plansEnabled,
+    plansCount,
+    lowestActivePlan,
   };
 };
 
@@ -435,11 +453,15 @@ const Cliente = () => {
   const redemptions = loyaltyQueryData?.redemptions ?? 0;
   const pontosNecessarios = loyaltyQueryData?.pontosNecessarios ?? 8;
 
-  // Anúncios rotativos exibidos no espaço do card de fidelidade
+  // Anúncios rotativos institucionais (o acesso a planos utiliza o banner dedicado quando ativo)
   const { ads: homeAds } = useHomeAds(tenantId, {
     hasSubscription: !!activeSubscription || !!pendingSubscription,
   });
+  const appAds = useMemo(() => homeAds.filter((ad) => ad.kind !== "plans"), [homeAds]);
   const loyaltyEnabled = loyaltyQueryData?.loyaltyEnabled ?? false;
+  const plansEnabled = loyaltyQueryData?.plansEnabled ?? false;
+  const plansCount = loyaltyQueryData?.plansCount ?? 0;
+  const lowestActivePlan = loyaltyQueryData?.lowestActivePlan ?? null;
 
   // ─── Shop via useQuery (Layer 4) ───
   const {
@@ -1014,12 +1036,30 @@ const Cliente = () => {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full bg-white relative overflow-hidden">
+      {/* Detalhe sutil de pincelada vermelha no canto superior direito da HOME */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 120 72"
+        className="absolute top-0 right-0 w-28 h-16 text-[#C81E1E] pointer-events-none select-none z-0"
+        fill="none"
+      >
+        <path
+          d="M52 -4C74 2 98 14 126 6L126 32C102 36 80 20 52 -4Z"
+          fill="currentColor"
+          opacity="0.14"
+        />
+        <path
+          d="M78 36C96 30 110 20 124 8L124 22C112 31 98 38 78 36Z"
+          fill="currentColor"
+          opacity="0.88"
+        />
+      </svg>
 
       {/* Scrollable Content */}
-      <div className="flex-1 min-h-0 relative">
+      <div className="flex-1 min-h-0 relative z-10">
         <div
-          className="absolute top-0 left-0 right-0 h-4 z-10 pointer-events-none"
+          className="absolute top-0 left-0 right-0 h-3 z-10 pointer-events-none"
           style={{ background: "linear-gradient(to bottom, #FFFFFF, transparent)" }}
         />
 
@@ -1078,91 +1118,8 @@ const Cliente = () => {
               )
             )}
 
-            {/* Plan Tracker ou Loyalty Card */}
+            {/* Banner principal de agendamento */}
             <div className="mb-5">
-              {loyaltyLoading ? (
-                <div className="rounded-xl h-[140px] bg-muted/10 animate-pulse" />
-              ) : (
-                <div className="space-y-4">
-                  <AnimatePresence mode="wait">
-                    {/* Banner de Assinatura Pendente (sempre que existir) */}
-                    {pendingSubscription && (
-                      <motion.div
-                        key="pending-sub"
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.95 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={() => setExpiredViewOpen(true)}
-                        className="bg-primary/10 border border-primary/20 rounded-2xl p-4 cursor-pointer relative overflow-hidden group shadow-sm"
-                      >
-                        <div className="flex items-center gap-3 relative z-10">
-                          <div className="flex-shrink-0">
-                            <Clock className="w-6 h-6 text-primary" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-[13px] font-bold text-foreground">
-                              Assinatura em andamento
-                            </p>
-                            <p className="text-[11px] text-muted-foreground line-clamp-1">
-                              {pendingSubscription.status === 'pending_renewal'
-                                ? `Renovação pendente: ${(pendingSubscription as any).plano?.nome}`
-                                : `Toque para finalizar seu plano ${(pendingSubscription as any).plano?.nome}`
-                              }
-                            </p>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform" />
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {/* Card do Plano Ativo ou Banner de Expirado ou Card de Fidelidade */}
-                    {activeSubscription && (!pendingSubscription || pendingSubscription.status === 'pending_renewal') ? (
-                      <PlanTrackerCard
-                        key="active-sub"
-                        planName={(activeSubscription as any).plano?.nome || "Meu Plano"}
-                        usedAppointments={planUsageCount}
-                        totalAppointments={(activeSubscription as any).plano?.limite_agendamentos_mes || 4}
-                        nextBillingDate={activeSubscription.next_billing_date || ""}
-                        paymentMethod={activeSubscription.payment_method}
-                        onViewDetails={() => setPlansSheetOpen(true)}
-                        assinaturaId={activeSubscription.id}
-                        planoPreco={(activeSubscription as any).plano?.preco_mensal}
-                        servicoNome={(activeSubscription as any).plano?.servico?.nome}
-                        diasRestantes={activeSubscription.ciclo_fim ? Math.max(0, Math.ceil((new Date(activeSubscription.ciclo_fim + "T00:00:00").getTime() - Date.now()) / 86400000)) : undefined}
-                        userId={user?.id}
-                        cashPending={activeSubscription.payment_method === 'cash' && activeSubscription.cash_payment_confirmed === false}
-                        onRenovado={() => {
-                          queryClient.invalidateQueries({ queryKey: ['cliente', 'loyalty', user?.id] });
-                          queryClient.invalidateQueries({ queryKey: ['cliente', 'appointments', user?.id] });
-                        }}
-                      />
-                    ) : !pendingSubscription && expiredSubscription ? (
-                      <PlanExpiredBanner
-                        key="expired-sub-banner"
-                        planName={(expiredSubscription as any).plano?.nome || "Plano"}
-                        onRenew={() => setExpiredViewOpen(true)}
-                      />
-                    ) : (
-                      /* Card de fidelidade + anúncios rotativos no mesmo espaço */
-                      <HomeAdRotator key="loyalty-ads" ads={homeAds}>
-                        {loyaltyEnabled ? (
-                          <LoyaltyCard
-                            points={points}
-                            redemptions={redemptions}
-                            pontosNecessarios={pontosNecessarios}
-                            onViewDetails={() => setPointsModalOpen(true)}
-                          />
-                        ) : undefined}
-                      </HomeAdRotator>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )}
-            </div>
-
-            {/* Schedule Button */}
-            <div className="mb-6">
               <ScheduleButton onClick={() => {
                 if (expiredSubscription || pendingSubscription) {
                   setExpiredViewOpen(true);
@@ -1175,6 +1132,138 @@ const Cliente = () => {
                 navigate("/cliente/agendar");
               }} />
             </div>
+
+            {/* Seção "Sua experiência na DUB": Fidelidade e Planos disponíveis */}
+            {(loyaltyLoading ||
+              !!pendingSubscription ||
+              !!activeSubscription ||
+              !!expiredSubscription ||
+              (!!preferredShop && (loyaltyEnabled || plansEnabled || appAds.length > 0))) && (
+                <section aria-label="Sua experiência na DUB" className="mb-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <h2 className="text-[18px] font-bold text-[#111113] tracking-[-0.02em] font-display">
+                      Sua experiência na DUB
+                    </h2>
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 26 20"
+                      className="w-5 h-4 text-[#111113] shrink-0"
+                      fill="none"
+                    >
+                      <path d="M5 12L9 4M12 13L18 7M14 17L23 14" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" />
+                    </svg>
+                  </div>
+
+                  {loyaltyLoading ? (
+                    <div className="rounded-[20px] h-[116px] bg-muted/10 animate-pulse" />
+                  ) : (
+                    <div className="space-y-3">
+                      <AnimatePresence mode="wait">
+                        {/* Banner de Assinatura Pendente (sempre que existir) */}
+                        {pendingSubscription && (
+                          <motion.div
+                            key="pending-sub"
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            whileTap={{ scale: 0.98 }}
+                            onClick={() => setExpiredViewOpen(true)}
+                            className="bg-primary/10 border border-primary/20 rounded-2xl p-4 cursor-pointer relative overflow-hidden group shadow-sm"
+                          >
+                            <div className="flex items-center gap-3 relative z-10">
+                              <div className="flex-shrink-0">
+                                <Clock className="w-6 h-6 text-primary" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-[13px] font-bold text-foreground">
+                                  Assinatura em andamento
+                                </p>
+                                <p className="text-[11px] text-muted-foreground line-clamp-1">
+                                  {pendingSubscription.status === 'pending_renewal'
+                                    ? `Renovação pendente: ${(pendingSubscription as any).plano?.nome}`
+                                    : `Toque para finalizar seu plano ${(pendingSubscription as any).plano?.nome}`
+                                  }
+                                </p>
+                              </div>
+                              <ChevronRight className="w-4 h-4 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform" />
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* Plano Ativo / Expirado / Fidelidade & Planos disponíveis */}
+                        {activeSubscription && (!pendingSubscription || pendingSubscription.status === 'pending_renewal') ? (
+                          <div key="active-sub-group" className="space-y-3">
+                            {loyaltyEnabled && (
+                              <LoyaltyCard
+                                points={points}
+                                redemptions={redemptions}
+                                pontosNecessarios={pontosNecessarios}
+                                onViewDetails={() => setPointsModalOpen(true)}
+                              />
+                            )}
+                            <PlanTrackerCard
+                              planName={(activeSubscription as any).plano?.nome || "Meu Plano"}
+                              usedAppointments={planUsageCount}
+                              totalAppointments={(activeSubscription as any).plano?.limite_agendamentos_mes || 4}
+                              nextBillingDate={activeSubscription.next_billing_date || ""}
+                              paymentMethod={activeSubscription.payment_method}
+                              onViewDetails={() => setPlansSheetOpen(true)}
+                              assinaturaId={activeSubscription.id}
+                              planoPreco={(activeSubscription as any).plano?.preco_mensal}
+                              servicoNome={(activeSubscription as any).plano?.servico?.nome}
+                              diasRestantes={activeSubscription.ciclo_fim ? Math.max(0, Math.ceil((new Date(activeSubscription.ciclo_fim + "T00:00:00").getTime() - Date.now()) / 86400000)) : undefined}
+                              userId={user?.id}
+                              cashPending={activeSubscription.payment_method === 'cash' && activeSubscription.cash_payment_confirmed === false}
+                              onRenovado={() => {
+                                queryClient.invalidateQueries({ queryKey: ['cliente', 'loyalty', user?.id] });
+                                queryClient.invalidateQueries({ queryKey: ['cliente', 'appointments', user?.id] });
+                              }}
+                            />
+                          </div>
+                        ) : !pendingSubscription && expiredSubscription ? (
+                          <div key="expired-sub-group" className="space-y-3">
+                            {loyaltyEnabled && (
+                              <LoyaltyCard
+                                points={points}
+                                redemptions={redemptions}
+                                pontosNecessarios={pontosNecessarios}
+                                onViewDetails={() => setPointsModalOpen(true)}
+                              />
+                            )}
+                            <PlanExpiredBanner
+                              planName={(expiredSubscription as any).plano?.nome || "Plano"}
+                              onRenew={() => setExpiredViewOpen(true)}
+                            />
+                          </div>
+                        ) : (
+                          <div key="loyalty-and-plans-group" className="space-y-3">
+                            {loyaltyEnabled && (
+                              <LoyaltyCard
+                                points={points}
+                                redemptions={redemptions}
+                                pontosNecessarios={pontosNecessarios}
+                                onViewDetails={() => setPointsModalOpen(true)}
+                              />
+                            )}
+                            {plansEnabled && !pendingSubscription && (
+                              <HomePlansCard
+                                planName={lowestActivePlan?.nome}
+                                minPrice={lowestActivePlan?.preco_mensal}
+                                limitAppointments={lowestActivePlan?.limite_agendamentos_mes}
+                                plansCount={plansCount}
+                                onPress={() => navigate("/cliente/assinar")}
+                              />
+                            )}
+                            {appAds.length > 0 && (
+                              <HomeAdRotator key="app-ads" ads={appAds} />
+                            )}
+                          </div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
+                </section>
+              )}
 
             {/* Pending Bookings */}
             <AnimatePresence>
@@ -1290,25 +1379,72 @@ const Cliente = () => {
                 )}
               </AnimatePresence>
 
-              <p className="text-[8px] font-semibold text-muted-foreground/30 uppercase tracking-[0.2em] mb-2.5">
-                Meus Agendamentos
-              </p>
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <h2 className="text-[18px] font-bold text-[#111113] tracking-[-0.02em] font-display leading-tight">
+                    Meus agendamentos
+                  </h2>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 116 6"
+                    className="w-[106px] h-[5px] mt-0.5 text-[#C81E1E]"
+                    fill="none"
+                  >
+                    <path
+                      d="M2 4C34 2 76 1.5 114 3"
+                      stroke="currentColor"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </div>
+
+                {preferredShop && (
+                  <button
+                    type="button"
+                    onClick={() => navigate("/cliente/historico")}
+                    className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-neutral-800 hover:text-[#111113] active:opacity-70 transition-all cursor-pointer pt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 rounded-md"
+                  >
+                    <span>Ver todos</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
 
               {appointments.length === 0 && pendingBookings.length === 0 ? (
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15 }}
-                  className="rounded-xl border border-dashed border-border/20 p-6 text-center bg-card/20"
+                  transition={{ delay: 0.1 }}
+                  className="relative rounded-[22px] border border-neutral-200/80 bg-[#F3F4F6] px-5 py-6 text-center overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.03)]"
                 >
-                  <div className="w-10 h-10 mx-auto mb-3 rounded-xl flex items-center justify-center bg-muted/10">
-                    <Calendar className="w-5 h-5 text-muted-foreground/20" />
+                  {/* Risquinhos sutis à esquerda */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 28"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-6 text-neutral-300 pointer-events-none"
+                    fill="none"
+                  >
+                    <path d="M4 5L14 9M3 14H15M4 23L14 19" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+                  </svg>
+                  {/* Acento gráfico vermelho inferior direito */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 56 26"
+                    className="absolute right-0 bottom-0 w-12 h-6 text-[#C81E1E] pointer-events-none"
+                    fill="none"
+                  >
+                    <path d="M56 26L8 26C24 18 40 9 56 0V26Z" fill="currentColor" />
+                  </svg>
+
+                  <div className="w-9 h-9 mx-auto mb-2.5 flex items-center justify-center">
+                    <Calendar className="w-7 h-7 text-neutral-500" strokeWidth={1.7} aria-hidden="true" />
                   </div>
-                  <p className="text-[12px] text-muted-foreground/50 font-medium">
-                    Nenhum agendamento
+                  <p className="text-[14px] text-[#111113] font-bold tracking-tight font-display">
+                    Nenhum agendamento por enquanto
                   </p>
-                  <p className="text-[10px] text-muted-foreground/30 mt-0.5">
-                    Toque em "Agendar Horário" acima
+                  <p className="text-[12px] text-neutral-500 mt-0.5 leading-snug">
+                    Seus próximos horários aparecerão aqui.
                   </p>
                 </motion.div>
               ) : (
