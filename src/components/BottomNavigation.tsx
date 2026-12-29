@@ -1,6 +1,7 @@
 import { ShoppingCart, Scissors, User } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState, type SVGProps } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -130,16 +131,31 @@ export function BottomNavigation() {
   const location = useLocation();
   const navigate = useNavigate();
   const cartCount = useCartBadge();
+  const [isIOSStandalone, setIsIOSStandalone] = useState(false);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const html = document.documentElement;
+    const standalone =
+      html.classList.contains("ios-pwa-standalone") ||
+      ((/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) &&
+        ((window.navigator as any).standalone === true ||
+          window.matchMedia?.("(display-mode: standalone)").matches));
+    setIsIOSStandalone(!!standalone);
+  }, []);
 
   const isActive = (path: string) => location.pathname === path;
 
-  return (
+  const navContent = (
     <>
-      {/* Preenchimento contínuo 100% na cor da barra (#0A0A0A) para cobrir totalmente a área dos botões do celular */}
+      {/* Preenchimento contínuo 100% na cor da barra (#0A0A0A) para cobrir totalmente a área inferior */}
       <div
         className="fixed bottom-0 left-0 right-0 z-[59] bg-[#0A0A0A] pointer-events-none"
         style={{
-          height: "max(calc(env(safe-area-inset-bottom, 0px) + 36px), 50px)",
+          height: isIOSStandalone
+            ? "max(calc(env(safe-area-inset-bottom, 0px) + 28px), 44px)"
+            : "max(calc(env(safe-area-inset-bottom, 0px) + 36px), 50px)",
         }}
         aria-hidden="true"
       />
@@ -147,10 +163,15 @@ export function BottomNavigation() {
       <nav
         className="fixed bottom-0 left-0 right-0 z-[60] bg-[#0A0A0A]"
         style={{
-          paddingBottom: "max(env(safe-area-inset-bottom, 0px), 28px)",
+          paddingBottom: isIOSStandalone
+            ? "max(calc(env(safe-area-inset-bottom, 0px) - 6px), 22px)"
+            : "max(env(safe-area-inset-bottom, 0px), 28px)",
+          paddingLeft: isIOSStandalone ? "env(safe-area-inset-left, 0px)" : undefined,
+          paddingRight: isIOSStandalone ? "env(safe-area-inset-right, 0px)" : undefined,
+          transform: isIOSStandalone ? "translate3d(0, 0, 0)" : undefined,
         }}
       >
-        {/* Sangria para baixo de 250px na cor #0A0A0A para eliminar qualquer fresta ou área branca abaixo da barra */}
+        {/* Sangria para baixo na cor #0A0A0A para eliminar qualquer fresta abaixo da barra */}
         <div
           className="absolute top-full left-0 right-0 h-64 bg-[#0A0A0A] pointer-events-none"
           aria-hidden="true"
@@ -201,10 +222,16 @@ export function BottomNavigation() {
       </nav>
 
       {/* Persistent solid black filler for the absolute bottom edge of the phone */}
-      <div 
-        className="fixed -bottom-[120px] left-0 right-0 h-[150px] bg-[#0A0A0A] pointer-events-none z-[59]" 
-        aria-hidden="true" 
+      <div
+        className="fixed -bottom-[120px] left-0 right-0 h-[150px] bg-[#0A0A0A] pointer-events-none z-[59]"
+        aria-hidden="true"
       />
     </>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(navContent, document.body);
+  }
+
+  return navContent;
 }
