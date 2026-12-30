@@ -551,11 +551,12 @@ const Cliente = () => {
   // Derived dataLoaded — true when all layers have loaded at least once
   const dataLoaded = !profileLoading && !appointmentsLoading && !loyaltyLoading;
 
-  // Plan exhausted detection
+  // Plan exhausted detection (respeita planos sem limite definido / vitalícios)
   const planExhausted = useMemo(() => {
     if (!activeSubscription) return false;
-    const limite = (activeSubscription as any).plano?.limite_agendamentos_mes || 4;
-    return planUsageCount >= limite;
+    const rawLimite = (activeSubscription as any).plano?.limite_agendamentos_mes;
+    const hasFiniteLimit = typeof rawLimite === "number" && rawLimite > 0;
+    return hasFiniteLimit && planUsageCount >= rawLimite;
   }, [activeSubscription, planUsageCount]);
 
   // Auto-show renewal drawer when plan is exhausted
@@ -757,6 +758,7 @@ const Cliente = () => {
 
             if (payload.eventType === 'INSERT') {
               invalidateAppointments();
+              invalidateLoyalty();
               toast.success("Novo agendamento recebido!");
             } else if (payload.eventType === 'DELETE') {
               // Optimistic local removal
@@ -764,6 +766,7 @@ const Cliente = () => {
                 if (!old) return old;
                 return { ...old, appointments: old.appointments.filter((apt: any) => apt.id !== payload.old.id) };
               });
+              invalidateLoyalty();
             } else if (payload.eventType === 'UPDATE') {
               const newData = payload.new as any;
 
@@ -793,6 +796,7 @@ const Cliente = () => {
 
               if (newData.status === 'confirmed' && payload.old.status !== 'confirmed') {
                 toast.success("✅ Agendamento confirmado pelo barbeiro!");
+                invalidateLoyalty();
               } else if (newData.status === 'completed') {
                 const completedApt = appointments.find(apt => apt.id === newData.id);
                 const serviceName = completedApt?.servico?.nome;
@@ -816,8 +820,11 @@ const Cliente = () => {
                 }
 
                 invalidateLoyalty();
-              } else if (newData.status === 'cancelled_by_admin') {
-                toast.error("❌ Agendamento cancelado pela barbearia");
+              } else if (newData.status === 'cancelled_by_admin' || newData.status === 'cancelled_by_user') {
+                if (newData.status === 'cancelled_by_admin') {
+                  toast.error("❌ Agendamento cancelado pela barbearia");
+                }
+                invalidateLoyalty();
               }
             }
           }
@@ -1193,24 +1200,18 @@ const Cliente = () => {
                         {/* Plano Ativo / Expirado / Fidelidade & Planos disponíveis */}
                         {activeSubscription && (!pendingSubscription || pendingSubscription.status === 'pending_renewal') ? (
                           <div key="active-sub-group" className="space-y-3">
-                            {loyaltyEnabled && (
-                              <LoyaltyCard
-                                points={points}
-                                redemptions={redemptions}
-                                pontosNecessarios={pontosNecessarios}
-                                onViewDetails={() => setPointsModalOpen(true)}
-                              />
-                            )}
+                            {/* Clientes com plano ativo não exibem o Programa de Fidelidade */}
                             <PlanTrackerCard
                               planName={(activeSubscription as any).plano?.nome || "Meu Plano"}
                               usedAppointments={planUsageCount}
-                              totalAppointments={(activeSubscription as any).plano?.limite_agendamentos_mes || 4}
+                              totalAppointments={(activeSubscription as any).plano?.limite_agendamentos_mes ?? null}
                               nextBillingDate={activeSubscription.next_billing_date || ""}
                               paymentMethod={activeSubscription.payment_method}
-                              onViewDetails={() => setPlansSheetOpen(true)}
+                              onViewDetails={() => navigate("/cliente/assinar")}
                               assinaturaId={activeSubscription.id}
                               planoPreco={(activeSubscription as any).plano?.preco_mensal}
                               servicoNome={(activeSubscription as any).plano?.servico?.nome}
+                              planDescription={(activeSubscription as any).plano?.descricao}
                               diasRestantes={activeSubscription.ciclo_fim ? Math.max(0, Math.ceil((new Date(activeSubscription.ciclo_fim + "T00:00:00").getTime() - Date.now()) / 86400000)) : undefined}
                               userId={user?.id}
                               cashPending={activeSubscription.payment_method === 'cash' && activeSubscription.cash_payment_confirmed === false}
