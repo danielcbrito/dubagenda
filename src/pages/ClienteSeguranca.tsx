@@ -228,8 +228,8 @@ export default function ClienteSeguranca() {
   const viewTitle = view === "change-password"
     ? "Alterar Senha"
     : view === "wallet-pin"
-    ? "PIN da Carteira"
-    : "Segurança";
+      ? "PIN da Carteira"
+      : "Segurança";
 
   return (
     <div className="flex flex-col h-dvh bg-[#FAFAF9] overflow-hidden">
@@ -299,8 +299,8 @@ export default function ClienteSeguranca() {
                     loadingStatus
                       ? "Carregando..."
                       : hasWalletPin
-                      ? "PIN ativo — toque para gerenciar"
-                      : "Proteja sua carteira com um PIN"
+                        ? "PIN ativo — toque para gerenciar"
+                        : "Proteja sua carteira com um PIN"
                   }
                   onClick={() => setView("wallet-pin")}
                   trailing={

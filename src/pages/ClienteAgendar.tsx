@@ -153,7 +153,7 @@ const ClienteAgendar = () => {
   const [selectedServices, setSelectedServices] = useState<Service[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date>();
   const [selectedTime, setSelectedTime] = useState<string>("");
-  const [loading, setLoading] = useState(false);
+  const [proceeding, setProceeding] = useState(false);
   const [step, setStep] = useState(1);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<BookingPaymentMethod | null>('cash');
@@ -402,7 +402,10 @@ const ClienteAgendar = () => {
     );
 
     if (!selectedStillAvailable) {
-      setSelectedTime("");
+      // Não limpa a seleção aqui: evitar que o botão "Continuar" suma do nada
+      // enquanto o usuário está na tela de horário (o que causava o "sobe e
+      // desce" / botão transparente). A validação definitiva acontece ao tocar
+      // Continuar, que trata o horário indisponível com toast.
       setUnavailableMessage("Esse horário acabou de ficar indisponível. Escolha outro.");
     }
   }, [step, selectedTime, availableSlots, loadingSlots]);
@@ -1415,7 +1418,9 @@ const ClienteAgendar = () => {
   };
 
   const handleNextStep = async () => {
-    // FLUXO: Unit(0) → Barber(1) → Service(2) → Date(3) → Time(4) → Payment(5) → Confirm(6)
+    setProceeding(true);
+    try {
+      // FLUXO: Unit(0) → Barber(1) → Service(2) → Date(3) → Time(4) → Payment(5) → Confirm(6)
 
     // Step 0: Validate unit selection → go to barber
     if (step === 0) {
@@ -1527,6 +1532,9 @@ const ClienteAgendar = () => {
 
     // Step 5 (normal): payment → confirmation
     setStep(step + 1);
+  } finally {
+    setProceeding(false);
+  }
   };
 
   const handlePayment = async () => {
@@ -2982,6 +2990,7 @@ const ClienteAgendar = () => {
                 isVisible={selectedServices.length > 0}
                 onContinue={handleNextStep}
                 label="Continuar"
+                isLoading={proceeding}
               />
             </div>
           </motion.div>
@@ -3033,6 +3042,7 @@ const ClienteAgendar = () => {
                 isVisible={!!selectedDate}
                 onContinue={handleNextStep}
                 label="Continuar"
+                isLoading={proceeding}
               />
             </div>
           </motion.div>
@@ -3152,7 +3162,7 @@ const ClienteAgendar = () => {
                     isVisible={!!selectedTime}
                     onContinue={handleNextStep}
                     label="Continuar"
-                    isLoading={loading}
+                    isLoading={proceeding || loadingSlots}
                   />
                 </>
               )}
