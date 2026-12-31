@@ -1,3 +1,10 @@
+## Segurança selecionada (2026-12-31)
+- [x] Carregar os avisos e comparar os serviços compartilhados com o aplicativo do barbeiro.
+- [x] Proteger funções privadas do banco, cupons, créditos, datas do suporte e assinaturas.
+- [ ] Proteger os serviços selecionados, testar as recusas de acesso e atualizar a aba Segurança.
+- [ ] Confirmar mudanças que alteram funcionalidades públicas ou ferramentas de suporte; aguardam decisão do proprietário.
+- [ ] Ativar proteção contra senhas vazadas no Supabase externo; depende do proprietário.
+
 ## Horário reservado e almoço ao gerar PIX (2026-12-22)
 - [x] Reserva PIX do próprio cliente para o mesmo pedido é retomada; falha ao gerar o código libera o horário.
 - [x] Grade do cliente e create-payment usam a mesma regra: unidade mais recente define o expediente, almoço do profissional é mantido quando a unidade não define almoço.

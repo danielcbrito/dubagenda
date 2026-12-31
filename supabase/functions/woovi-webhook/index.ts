@@ -1,15 +1,14 @@
+import { wooviFetch } from '../_shared/woovi-client.ts';
+import { resolveBookingPixReceiver } from '../_shared/booking-payment-receiver.ts';
+import { verifiedDebtPayment } from '../_shared/cancellation-fee.ts';
 // Edge Function: woovi-webhook
 // Recebe notificações da Woovi (Pix pago) e atualiza o status em woovi_charges,
 // confirmando o pending_booking correspondente como agendamento real.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { confirmDebtPayment } from '../_shared/debt-payment.ts';
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -21,11 +20,10 @@ Deno.serve(async (req) => {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const admin = createClient(supabaseUrl, serviceKey);
 
-    const payload = await req.json().catch(() => ({}));
-    console.log("woovi-webhook payload:", JSON.stringify(payload));
+    let payload = await req.json().catch(() => ({}));
 
     // Woovi envia o evento com payload contendo `event` e `charge`/`pix`
-    const charge = payload.charge ?? payload.pix?.charge ?? payload;
+    let charge = payload.charge ?? payload.pix?.charge ?? payload;
     const correlationID: string | undefined = charge?.correlationID;
     const status: string | undefined = charge?.status;
 
@@ -35,17 +33,29 @@ Deno.serve(async (req) => {
       });
     }
 
-    const isPaid =
-      payload.event === "OPENPIX:CHARGE_COMPLETED" ||
-      payload.event === "OPENPIX:TRANSACTION_RECEIVED" ||
-      status === "COMPLETED" ||
-      status === "ACTIVE_PAID";
-
-    if (!isPaid) {
-      return new Response(JSON.stringify({ ok: true, status }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    // A notification is only a hint. Never trust payment status supplied in it.
+    const { data: expected } = await admin.from('woovi_charges').select('*')
+      .eq('correlation_id', correlationID).maybeSingle();
+    if (!expected) return new Response(JSON.stringify({ ok: true, ignored: true }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+    const { data: barber } = await admin.from('barbeiros').select('tenant_id')
+      .eq('id', expected.barbeiro_id).maybeSingle();
+    if (!barber?.tenant_id) return new Response(JSON.stringify({ error: 'Pagamento não verificado' }), {
+      status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+    const receiver = await resolveBookingPixReceiver(admin, expected.barbeiro_id, barber.tenant_id);
+    if (receiver.provider !== 'woovi') return new Response(JSON.stringify({ ok: true, ignored: true }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
+    const remote = await wooviFetch<any>(`/api/v1/charge/${encodeURIComponent(correlationID)}`, { appId: receiver.credential });
+    charge = remote.charge ?? remote;
+    if (!verifiedDebtPayment(charge, correlationID, expected.value_centavos)) {
+      return new Response(JSON.stringify({ ok: true, paid: false }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
+    payload = { charge, event: 'OPENPIX:CHARGE_COMPLETED' };
 
     // 0. Tratamento prioritário de quitação de taxa de cancelamento (divida-<id>)
     if (correlationID.startsWith('divida-')) {

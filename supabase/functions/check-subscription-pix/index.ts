@@ -1,13 +1,10 @@
+import { requireUser, denyRequest } from '../_shared/request-security.ts';
 // Edge Function: check-subscription-pix
 // Verifica status da cobrança Woovi de uma assinatura pendente.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -20,7 +17,12 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
+    const actor = await requireUser(req);
+    if (actor instanceof Response) return actor;
     const { subscriptionId } = await req.json();
+    if (typeof subscriptionId !== 'string' || !/^[0-9a-f-]{36}$/i.test(subscriptionId)) return denyRequest(400, 'Assinatura inválida');
+    const { data: ownedSubscription } = await admin.from('assinaturas').select('user_id').eq('id', subscriptionId).maybeSingle();
+    if (!ownedSubscription || ownedSubscription.user_id !== actor.id) return denyRequest();
     if (!subscriptionId) throw new Error("subscriptionId é obrigatório");
 
     const { data: sub } = await admin

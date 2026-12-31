@@ -1,10 +1,7 @@
+import { requireInternal } from '../_shared/request-security.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -12,6 +9,8 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const forbidden = await requireInternal(req, 'appointment-reminders');
+    if (forbidden) return forbidden;
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -119,7 +118,7 @@ Deno.serve(async (req) => {
   } catch (error) {
     console.error("Error in appointment-reminders:", error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: "Não foi possível processar os lembretes" }),
       {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

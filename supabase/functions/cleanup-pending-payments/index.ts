@@ -1,11 +1,8 @@
+import { requireUser, requireInternal, denyRequest } from '../_shared/request-security.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 const ASAAS_BASE_URL = "https://api.asaas.com/v3";
 
@@ -42,7 +39,23 @@ serve(async (req) => {
     // AÇÃO: Cancelamento manual pelo usuário
     // ═══════════════════════════════════════
     if (action === "cancel") {
-      const { asaasPaymentId, pendingBookingId, subscriptionId, type } = body;
+      const actor = await requireUser(req);
+      if (actor instanceof Response) return actor;
+      const { pendingBookingId, subscriptionId, type } = body;
+      let asaasPaymentId: string | null = null;
+      if (type === 'booking' && typeof pendingBookingId === 'string') {
+        const { data: owned } = await supabaseAdmin.from('pending_bookings')
+          .select('asaas_payment_id').eq('id', pendingBookingId).eq('user_id', actor.id).maybeSingle();
+        if (!owned) return denyRequest();
+        asaasPaymentId = owned.asaas_payment_id;
+      } else if (type === 'subscription' && typeof subscriptionId === 'string') {
+        const { data: owned } = await supabaseAdmin.from('assinaturas')
+          .select('asaas_payment_id').eq('id', subscriptionId).eq('user_id', actor.id).eq('status', 'suspended').maybeSingle();
+        if (!owned) return denyRequest();
+        asaasPaymentId = owned.asaas_payment_id;
+      } else return denyRequest(400, 'Cobrança inválida');
+      // Never cancel an unbound payment ID supplied by the caller.
+      if (body.asaasPaymentId && body.asaasPaymentId !== asaasPaymentId) return denyRequest();
       let cancelled = 0;
 
       // Cancelar/deletar cobrança no Asaas
@@ -67,7 +80,7 @@ serve(async (req) => {
 
       // Limpar registro local
       if (type === "booking" && pendingBookingId) {
-        await supabaseAdmin.from("pending_bookings").delete().eq("id", pendingBookingId);
+        await supabaseAdmin.from("pending_bookings").delete().eq("id", pendingBookingId).eq("user_id", actor.id);
         console.log(`[cleanup] Pending booking ${pendingBookingId} deleted`);
         cancelled++;
       }
@@ -77,7 +90,7 @@ serve(async (req) => {
         const { data: sub } = await supabaseAdmin
           .from("assinaturas")
           .select("gateway_subscription_id")
-          .eq("id", subscriptionId)
+          .eq("id", subscriptionId).eq("user_id", actor.id)
           .maybeSingle();
 
         if (sub?.gateway_subscription_id) {
@@ -92,7 +105,7 @@ serve(async (req) => {
           }
         }
 
-        await supabaseAdmin.from("assinaturas").delete().eq("id", subscriptionId).eq("status", "suspended");
+        await supabaseAdmin.from("assinaturas").delete().eq("id", subscriptionId).eq("user_id", actor.id).eq("status", "suspended");
         console.log(`[cleanup] Suspended subscription ${subscriptionId} deleted`);
         cancelled++;
       }
@@ -107,6 +120,8 @@ serve(async (req) => {
     // AÇÃO: Limpeza automática (cron - 24h)
     // ═══════════════════════════════════════
     if (action === "auto_cleanup") {
+      const forbidden = await requireInternal(req, 'cleanup-pending-payments');
+      if (forbidden) return forbidden;
       const cutoff = new Date();
       cutoff.setHours(cutoff.getHours() - 24);
       const cutoffISO = cutoff.toISOString();

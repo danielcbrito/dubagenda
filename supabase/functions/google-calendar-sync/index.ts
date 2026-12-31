@@ -1,9 +1,7 @@
+import { requireInternal } from '../_shared/request-security.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.80.0';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 interface CalendarEvent {
   action: 'create' | 'update' | 'delete';
@@ -21,6 +19,8 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const forbidden = await requireInternal(req, 'google-calendar-sync');
+    if (forbidden) return forbidden;
     // Get Google Calendar API credentials from Supabase secrets
     const googleClientId = Deno.env.get('GOOGLE_CLIENT_ID');
     const googleClientSecret = Deno.env.get('GOOGLE_CLIENT_SECRET');

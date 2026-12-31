@@ -1,11 +1,9 @@
+import { trustedReturnOrigin } from '../_shared/security-policy.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -36,7 +34,7 @@ serve(async (req) => {
       throw new Error("Nenhum cliente Stripe encontrado");
     }
 
-    const origin = req.headers.get("origin") || "https://dubagenda.lovable.app";
+    const origin = trustedReturnOrigin();
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: customers.data[0].id,
       return_url: `${origin}/cliente`,

@@ -549,19 +549,12 @@ const ClienteAssinar = () => {
       const isReplacing = isRenewalMode || isChangeMode;
 
       if (selectedPaymentMethod === "cash") {
-        await supabase.from('assinaturas').delete().eq('user_id', session.user.id).in('status', ['suspended', 'pending_cash']);
-        const nextBilling = new Date();
-        nextBilling.setMonth(nextBilling.getMonth() + 1);
-        const nextBillingStr = `${nextBilling.getFullYear()}-${String(nextBilling.getMonth() + 1).padStart(2, '0')}-${String(nextBilling.getDate()).padStart(2, '0')}`;
-        const { data: newSub, error: insertError } = await supabase.from('assinaturas').insert({
-          user_id: session.user.id, plano_id: selectedPlan.id, barbeiro_id: selectedBarber.id,
-          status: 'active' as any, payment_method: 'cash' as any, cash_payment_confirmed: false, next_billing_date: nextBillingStr,
-        }).select('id').single();
+        const { error: insertError } = await supabase.rpc('create_cash_subscription', {
+          p_plano_id: selectedPlan.id,
+          p_barbeiro_id: selectedBarber.id,
+          p_replace: isReplacing,
+        });
         if (insertError) throw insertError;
-        // Só agora remove as assinaturas ativas anteriores
-        await supabase.from('assinaturas').delete()
-          .eq('user_id', session.user.id).eq('status', 'active').neq('id', newSub.id)
-          .or(isReplacing ? 'id.not.is.null' : 'cash_payment_confirmed.eq.false');
         // Enviar notificação de assinatura cash (não bloqueia o fluxo)
         sendAssinaturaCashCriadaEvent({
           cliente_id: session.user.id,

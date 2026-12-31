@@ -1,11 +1,10 @@
+import { isOwnedRecord } from '../_shared/security-policy.ts';
+import { denyRequest } from '../_shared/request-security.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -37,6 +36,7 @@ serve(async (req) => {
     console.log("[verify-stripe-session] Session:", session.id, "status:", session.payment_status);
 
     const metadata = session.metadata || {};
+    if (!isOwnedRecord(user.id, metadata.user_id)) return denyRequest();
 
     // ========== SUBSCRIPTION VERIFICATION ==========
     if (metadata.type === "subscription") {
@@ -131,12 +131,18 @@ serve(async (req) => {
         );
       }
 
+      if (!isOwnedRecord(user.id, pendingBooking.user_id)) return denyRequest();
+      if (rescheduleFromId) {
+        const { data: original } = await supabase.from('agendamentos').select('user_id').eq('id', rescheduleFromId).maybeSingle();
+        if (!isOwnedRecord(user.id, original?.user_id)) return denyRequest();
+      }
+
       // Se reagendando, cancelar agendamento antigo
       if (rescheduleFromId) {
         await supabase
           .from("agendamentos")
           .update({ status: "cancelled_by_user", visivel_para_usuario: false })
-          .eq("id", rescheduleFromId);
+          .eq("id", rescheduleFromId).eq("user_id", user.id);
       }
 
       // Criar agendamento

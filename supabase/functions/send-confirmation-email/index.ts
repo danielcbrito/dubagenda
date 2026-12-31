@@ -1,10 +1,8 @@
+import { requireInternal } from '../_shared/request-security.ts';
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -12,6 +10,8 @@ serve(async (req) => {
   }
 
   try {
+    const forbidden = await requireInternal(req, 'send-confirmation-email');
+    if (forbidden) return forbidden;
     const { email, userId } = await req.json();
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -36,15 +36,15 @@ serve(async (req) => {
     // Link de confirmação
     const confirmLink = `${supabaseUrl.replace("https://", "https://")}/confirm-email?token=${token}`;
 
-    console.log("Email confirmation link:", confirmLink);
-    console.log("Token saved for user:", userId);
+
+
 
     // Log do sistema
     await supabase.from("system_logs").insert({
       level: "info",
       category: "auth",
       message: "Email confirmation token generated",
-      details: { email, userId },
+      details: { userId },
       user_id: userId,
     });
 
@@ -52,7 +52,7 @@ serve(async (req) => {
       JSON.stringify({ 
         success: true, 
         message: "Confirmation email would be sent",
-        confirmLink, // Para desenvolvimento
+
       }),
       {
         headers: { ...corsHeaders, "Content-Type": "application/json" },

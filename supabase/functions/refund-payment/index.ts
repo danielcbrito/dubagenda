@@ -1,9 +1,7 @@
+import { requireAppointmentAuthority } from '../_shared/request-security.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 /**
  * Edge Function: refund-payment
@@ -46,6 +44,10 @@ Deno.serve(async (req) => {
       );
     }
 
+    const forbidden = await requireAppointmentAuthority(req, agendamento_id);
+    if (forbidden) return forbidden;
+    const { data: ownedAppointment } = await supabase.from('agendamentos').select('user_id').eq('id', agendamento_id).maybeSingle();
+    if (ownedAppointment?.user_id !== user.id) return new Response(JSON.stringify({ error: 'Não autorizado' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     console.log(`[refund-payment] Iniciando estorno para carteira: ${agendamento_id}`);
 
     // Buscar pagamento pago associado

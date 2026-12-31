@@ -1,11 +1,10 @@
+import { denyRequest } from '../_shared/request-security.ts';
+import { trustedReturnOrigin } from '../_shared/security-policy.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 /**
  * Mapeamento dinâmico: busca stripe_price_id direto do banco de dados.
@@ -185,7 +184,7 @@ serve(async (req) => {
     if (!user?.email) throw new Error("Usuário não autenticado");
 
     const body = await req.json();
-    const origin = req.headers.get("origin") || "https://dubagenda.lovable.app";
+    const origin = trustedReturnOrigin();
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
@@ -236,6 +235,20 @@ serve(async (req) => {
     // ========== BOOKING CHECKOUT (PIX/CARD) ==========
     if (body.bookingData) {
       const { bookingData, paymentMethod, rescheduleFromId } = body;
+
+      const { data: barber } = await supabaseAdmin.from('barbeiros').select('tenant_id')
+        .eq('id', bookingData.barbeiro_id).eq('ativo', true).is('deleted_at', null).maybeSingle();
+      if (!barber?.tenant_id) return denyRequest(400, 'Profissional indisponível');
+      const { data: service } = await supabaseAdmin.from('servicos').select('preco, duracao, nome')
+        .eq('id', bookingData.servico_id).eq('tenant_id', barber.tenant_id).eq('ativo', true).maybeSingle();
+      if (!service || !Number.isFinite(Number(service.preco)) || Number(service.preco) <= 0) return denyRequest(400, 'Serviço indisponível');
+      bookingData.preco = Number(service.preco);
+      bookingData.serviceName = service.nome;
+      if (rescheduleFromId) {
+        const { data: original } = await supabaseAdmin.from('agendamentos').select('id')
+          .eq('id', rescheduleFromId).eq('user_id', user.id).maybeSingle();
+        if (!original) return denyRequest();
+      }
 
       // Verificar disponibilidade antes de criar pending
       const avail = await checkTimeSlotAvailability(

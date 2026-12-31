@@ -1,14 +1,11 @@
+import { requireInternal } from '../_shared/request-security.ts';
 // ai-security-monitor — Agente de IA em TEMPO REAL que monitora o app
 // procurando burlações, bugs e comportamento suspeito. Envia alertas
 // via WhatsApp usando o MESMO fluxo dos disparos de agendamento
 // (send-webhook-event → instância principal do tenant DUB).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.80.0";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -36,7 +33,7 @@ interface Signal {
   evidencias: Record<string, unknown>;
 }
 
-type SB = ReturnType<typeof createClient>;
+type SB = ReturnType<typeof createClient<any>>;
 
 async function profileName(supabase: SB, id?: string | null) {
   if (!id) return undefined;
@@ -415,6 +412,8 @@ function buildTestSignal(type: string): Signal {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+    const forbidden = await requireInternal(req, 'ai-security-monitor');
+    if (forbidden) return forbidden;
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE);
 
   let body: any = {};

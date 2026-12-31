@@ -1,16 +1,16 @@
+import { requireGlobalAdmin } from '../_shared/request-security.ts';
 // Edge Function: admin-refund-pix
 // Estorno manual de PIX via Woovi para casos de recuperação.
 // Requer header X-Admin-Secret. NÃO expor no frontend.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-secret",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
+    const forbidden = await requireGlobalAdmin(req);
+    if (forbidden) return forbidden;
     const { agendamento_id } = await req.json();
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,

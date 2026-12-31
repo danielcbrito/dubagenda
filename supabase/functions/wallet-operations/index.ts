@@ -336,7 +336,8 @@ serve(async (req) => {
         const { data: charges } = await supabase
           .from("woovi_charges")
           .select("correlation_id, value_centavos, raw_response")
-          .in("correlation_id", correlationIds);
+          .in("correlation_id", correlationIds)
+          .eq("user_id", user.id);
         for (const ch of charges || []) chargesByCorr[ch.correlation_id] = ch;
       }
 
@@ -348,7 +349,7 @@ serve(async (req) => {
         .maybeSingle();
       let remainingBalanceCents = Math.max(0, Math.round(Number(balRowPreview?.balance || 0) * 100));
 
-      const enriched = baseCredits.map((c: any) => {
+      const enriched = baseCredits.filter((c: any) => !!chargesByCorr[c.metadata?.woovi_correlation_id]).map((c: any) => {
         const meta = c.metadata || {};
         const charge = chargesByCorr[meta.woovi_correlation_id] || null;
         const raw = charge?.raw_response || null;

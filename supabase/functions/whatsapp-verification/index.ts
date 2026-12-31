@@ -1,13 +1,12 @@
+import { requireUser } from '../_shared/request-security.ts';
+import { secureOtp } from '../_shared/otp-security.ts';
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 // Declaração para evitar erro de tipos; disponível em runtime no ambiente Edge
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 /**
  * Formata o número de telefone no padrão WhatsApp: NUMERO@s.whatsapp.net
@@ -44,7 +43,7 @@ function generateVerificationToken(): string {
  * Gera um código numérico de 6 dígitos
  */
 function generateCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return secureOtp();
 }
 
 Deno.serve(async (req) => {
@@ -59,6 +58,15 @@ Deno.serve(async (req) => {
 
     const { action, ...data } = await req.json();
     console.log(`[whatsapp-verification] Action: ${action}`);
+
+    // Existing-account actions never trust a caller-supplied account ID.
+    // Public pre-signup OTP and phone-based recovery remain separate.
+    if (['generate', 'verify', 'resend', 'signup_consume'].includes(action)) {
+      const actor = await requireUser(req);
+      if (actor instanceof Response) return actor;
+      if (data.user_id !== actor.id) return jsonResponse({ success: false, error: 'Não autorizado' }, 403);
+    }
+
 
     // =============================================
     // PRE-SIGNUP OTP: telefone -> código -> token
@@ -623,6 +631,11 @@ Deno.serve(async (req) => {
         return jsonResponse({ success: false, error: `Código incorreto. Restam ${5 - attempts} tentativa(s).` }, 400);
       }
 
+      const { data: recoveryProfile } = await supabase.from('profiles').select('telefone').eq('id', row.user_id).maybeSingle();
+      if (normalizePhone(recoveryProfile?.telefone || '') !== phone) {
+        return jsonResponse({ success: false, error: 'Verificação inválida' }, 400);
+      }
+
       const token = generateVerificationToken();
       await supabase
         .from("whatsapp_verification_codes")
@@ -655,6 +668,13 @@ Deno.serve(async (req) => {
         .maybeSingle();
 
       if (!row) return jsonResponse({ success: false, error: "Verificação de segurança não encontrada ou expirada" }, 400);
+
+
+      const ageMinutes = (Date.now() - new Date(row.verified_at as string).getTime()) / 60000;
+      const { data: recoveryProfile } = await supabase.from('profiles').select('telefone').eq('id', row.user_id).maybeSingle();
+      if (ageMinutes > 30 || normalizePhone(recoveryProfile?.telefone || '') !== phone) {
+        return jsonResponse({ success: false, error: 'Verificação de segurança inválida ou expirada' }, 400);
+      }
 
       // Executar a mudança de senha via Admin API
       const { error: updateErr } = await supabase.auth.admin.updateUserById(row.user_id, {

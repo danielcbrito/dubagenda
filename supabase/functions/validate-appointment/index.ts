@@ -1,9 +1,7 @@
+import { requireUser, canManageBarber, denyRequest } from '../_shared/request-security.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.80.0';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 interface AppointmentRequest {
   data: string;
@@ -66,8 +64,11 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    const actor = await requireUser(req);
+    if (actor instanceof Response) return actor;
     const { data, hora, duracao, userId, barberId, barbeiroId, excludeAppointmentId, tipoAgendamento, planoId, assinaturaId }: AppointmentRequest = await req.json();
     const resolvedBarberId = barberId ?? barbeiroId;
+    if (userId !== actor.id && !(resolvedBarberId && await canManageBarber(actor.id, resolvedBarberId))) return denyRequest();
     let tenantId: string | null = null;
     
     console.log('[validate-appointment] Iniciando validação:', { data, hora, duracao, userId, barberId: resolvedBarberId, excludeAppointmentId, tipoAgendamento, planoId });
@@ -227,7 +228,7 @@ Deno.serve(async (req) => {
     }
 
     // NUNCA usar valores hardcoded - sempre preferir dados do banco
-    const config: BusinessHoursConfig = configData ? {
+    let config: BusinessHoursConfig = configData ? {
       aberto: configData.aberto ?? true,
       hora_abertura: configData.hora_abertura || '09:00',
       hora_fechamento: configData.hora_fechamento || '21:00',
@@ -247,10 +248,10 @@ Deno.serve(async (req) => {
     // entre comparações numéricas e mensagens de erro exibidas ao cliente.
     config = {
       ...config,
-      hora_abertura: normalizeTimeValue(config.hora_abertura),
-      hora_fechamento: normalizeTimeValue(config.hora_fechamento),
-      hora_almoco_inicio: normalizeTimeValue(config.hora_almoco_inicio),
-      hora_almoco_fim: normalizeTimeValue(config.hora_almoco_fim),
+      hora_abertura: normalizeTimeValue(config.hora_abertura) ?? config.hora_abertura,
+      hora_fechamento: normalizeTimeValue(config.hora_fechamento) ?? config.hora_fechamento,
+      hora_almoco_inicio: normalizeTimeValue(config.hora_almoco_inicio) ?? null,
+      hora_almoco_fim: normalizeTimeValue(config.hora_almoco_fim) ?? null,
     };
 
     // ISOLAMENTO DE EXPEDIENTE: Se a barbearia estiver fechada no dia, rejeita agendamento.

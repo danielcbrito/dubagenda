@@ -3776,6 +3776,25 @@ export type Database = {
           },
         ]
       }
+      internal_call_tokens: {
+        Row: {
+          created_at: string
+          purpose: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          purpose: string
+          token?: string
+        }
+        Update: {
+          created_at?: string
+          purpose?: string
+          token?: string
+        }
+        Relationships: []
+      }
       logs_agendamentos: {
         Row: {
           acao: string
@@ -7078,6 +7097,10 @@ export type Database = {
           total_saques: number
         }[]
       }
+      caller_staff_tenant_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       cancelar_agendamento_cliente: {
         Args: { p_agendamento_id: string; p_user_id: string }
         Returns: Json
@@ -7152,6 +7175,10 @@ export type Database = {
         }
         Returns: Json
       }
+      consume_internal_call_token: {
+        Args: { p_purpose: string; p_token: string }
+        Returns: boolean
+      }
       consumir_credito_indicacao: {
         Args: { p_agendamento_id: string }
         Returns: boolean
@@ -7174,6 +7201,10 @@ export type Database = {
           p_telefone: string
         }
         Returns: Json
+      }
+      create_cash_subscription: {
+        Args: { p_barbeiro_id: string; p_plano_id: string; p_replace?: boolean }
+        Returns: string
       }
       create_tenant_barber: {
         Args: {
@@ -7524,6 +7555,8 @@ export type Database = {
         Returns: boolean
       }
       is_ip_allowed_maintenance: { Args: { p_ip: string }; Returns: boolean }
+      is_staff_for_client: { Args: { _cliente_id: string }; Returns: boolean }
+      is_staff_of_barber: { Args: { _barbeiro_id: string }; Returns: boolean }
       is_tenant_owner_by_tenant: {
         Args: { p_tenant_id: string }
         Returns: boolean
@@ -7531,6 +7564,11 @@ export type Database = {
       is_tenant_staff: {
         Args: { _tenant_id: string; _user_id?: string }
         Returns: boolean
+      }
+      is_trusted_caller: { Args: Record<PropertyKey, never>; Returns: boolean }
+      issue_internal_call_token: {
+        Args: { p_purpose: string }
+        Returns: string
       }
       mark_available_redemption_as_used: {
         Args: { p_appointment_id: string; p_reason?: string; p_user_id: string }

@@ -1,3 +1,4 @@
+import { requireInternal } from '../_shared/request-security.ts';
 // Edge Function: release-barber-payment
 // Quando um agendamento PIX é marcado como 'completed', transfere o valor
 // retido na conta-mãe Woovi para a chave PIX do barbeiro.
@@ -5,15 +6,14 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
+    const forbidden = await requireInternal(req, 'release-barber-payment');
+    if (forbidden) return forbidden;
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,

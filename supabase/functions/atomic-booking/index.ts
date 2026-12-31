@@ -1,3 +1,4 @@
+import { requireUser, denyRequest } from '../_shared/request-security.ts';
 /**
  * ATOMIC-BOOKING EDGE FUNCTION
  * 
@@ -8,10 +9,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.80.0';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 const BLOCKING_STATUSES = ['pending', 'confirmed', 'completed'];
 
@@ -37,7 +35,10 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
+    const actor = await requireUser(req);
+    if (actor instanceof Response) return actor;
     const body: BookingRequest = await req.json();
+    if (body.userId !== actor.id) return denyRequest();
     const { date, time, duration, userId, servicoId, preco, paymentMethod, observacoes, barbeiroId } = body;
     let tenantId: string | null = null;
 

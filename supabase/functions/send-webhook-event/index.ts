@@ -1,9 +1,7 @@
+import { isInternalRequest, requireUser, canManageBarber, denyRequest } from '../_shared/request-security.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 /**
  * Formata o número de telefone no padrão WhatsApp: NUMERO@s.whatsapp.net
@@ -215,9 +213,31 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     const payload: WebhookEventPayload = await req.json();
+    const internal = await isInternalRequest(req, 'send-webhook-event');
+    if (!internal) {
+      const actor = await requireUser(req);
+      if (actor instanceof Response) return actor;
+      let targetUser = payload.cliente_id;
+      let targetBarber = payload.barbeiro_id;
+      if (payload.agendamento_id) {
+        const { data: appointment } = await supabase.from('agendamentos').select('user_id, barbeiro_id')
+          .eq('id', payload.agendamento_id).maybeSingle();
+        if (!appointment) return denyRequest();
+        targetUser = appointment.user_id;
+        targetBarber = appointment.barbeiro_id;
+      }
+      if (targetUser !== actor.id && !(targetBarber && await canManageBarber(actor.id, targetBarber))) return denyRequest();
+      payload.cliente_id = targetUser;
+      payload.barbeiro_id = targetBarber;
+      // The recipient must come from the authorized profile, not arbitrary body text.
+      payload.cliente_nome = undefined;
+      payload.cliente_telefone = undefined;
+      payload.cliente_telefone_whatsapp = undefined;
+      payload.cliente_cpf = undefined;
+    }
+
     
     console.log('[send-webhook-event] Recebido evento:', payload.evento);
-    console.log('[send-webhook-event] Cliente:', payload.cliente_nome, '| Telefone:', payload.cliente_telefone);
 
     // Buscar configuração do webhook (sempre a mais recente)
     const { data: config, error: configError } = await supabase
@@ -454,9 +474,7 @@ Deno.serve(async (req) => {
     }
 
     console.log('[send-webhook-event] Enviando para:', webhookUrl);
-    console.log('[send-webhook-event] Telefone WhatsApp:', eventPayload.cliente_telefone_whatsapp);
     console.log('[send-webhook-event] WhatsApp Instance:', whatsappInstance?.instance_name || 'N/A');
-    console.log('[send-webhook-event] Mensagem:', eventPayload.mensagem);
 
     // Montar payload final com instância WhatsApp
     const finalPayload: Record<string, unknown> = {
@@ -477,7 +495,6 @@ Deno.serve(async (req) => {
       }],
     };
 
-    console.log('[send-webhook-event] Payload completo:', JSON.stringify(finalPayload, null, 2));
 
     // Enviar evento para o webhook
     const webhookResponse = await fetch(webhookUrl, {
