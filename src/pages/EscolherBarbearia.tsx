@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { Search, SearchX, X, Map as MapIcon, Satellite, Locate, List, MapPin } from "lucide-react";
 import { BackArrow } from "@/components/ui/back-arrow";
@@ -73,8 +73,8 @@ interface UnitData {
   travelTime: string | null;
   travelMinutes: number | null;
   travelMode: "walking" | "driving" | null;
-  barbers?: BarberSummary[];
-  barbersCount?: number;
+  barbers?: BarberSummary[] | undefined;
+  barbersCount?: number | undefined;
 }
 
 // ── Utils ──
@@ -254,6 +254,7 @@ const EscolherBarbearia = () => {
       const timer = setTimeout(() => setShowInstallBanner(true), 3000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, []);
   const shouldOpenCurrent = searchParams.get("open") === "current";
   const isAuthenticated = !!userId;
@@ -278,6 +279,7 @@ const EscolherBarbearia = () => {
       const timer = setTimeout(() => searchInputRef.current?.focus(), 300);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [isSearchMode]);
 
   // ── Geolocation ──
@@ -309,6 +311,7 @@ const EscolherBarbearia = () => {
       } catch { setLocationStatus("unavailable"); }
     };
     requestLocation();
+    return undefined;
   }, [isSearchMode]);
 
   // ── Watch position ──
@@ -741,15 +744,12 @@ const EscolherBarbearia = () => {
         bottom: 0,
         width: '100%',
         height: '100%',
-        minHeight: '100vh',
-        // @ts-ignore – CSS property not yet in React CSSProperties but critical for iOS Safari
         minHeight: '100dvh',
         overflow: 'hidden',
         background: '#E5E3DF',
         margin: 0,
         padding: 0,
         overscrollBehavior: 'none',
-        // @ts-ignore
         overscrollBehaviorY: 'none',
         WebkitOverflowScrolling: 'touch',
       }}

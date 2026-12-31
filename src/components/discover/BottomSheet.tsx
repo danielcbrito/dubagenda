@@ -30,9 +30,9 @@ export interface BottomSheetRef {
 interface BottomSheetProps {
   children: ReactNode;
   header: ReactNode;
-  initialSnap?: number;
-  onSnapChange?: (snap: number) => void;
-  onScroll?: (scrollTop: number) => void;
+  initialSnap?: number | undefined;
+  onSnapChange?: ((snap: number) => void) | undefined;
+  onScroll?: ((scrollTop: number) => void) | undefined;
 }
 
 type DragSource = "handle" | "content";
@@ -234,12 +234,16 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(function
   // ── Handle (drag bar) touch — React events are fine here ──
 
   const handleHandleTouchStart = useCallback((e: ReactTouchEvent) => {
-    beginGesture(e.touches[0].clientY, "handle");
+    const touch = e.touches[0];
+    if (!touch) return;
+    beginGesture(touch.clientY, "handle");
   }, [beginGesture]);
 
   const handleHandleTouchMove = useCallback((e: ReactTouchEvent) => {
     if (!gestureRef.current.active) return;
-    const clientY = e.touches[0].clientY;
+    const touch = e.touches[0];
+      if (!touch) return;
+      const clientY = touch.clientY;
     updateVelocity(clientY);
     e.preventDefault();
     dragSheet(clientY);
@@ -270,14 +274,18 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(function
     if (!list) return;
 
     const onTouchStart = (e: TouchEvent) => {
-      beginGesture(e.touches[0].clientY, "content");
+      const touch = e.touches[0];
+      if (!touch) return;
+      beginGesture(touch.clientY, "content");
     };
 
     const onTouchMove = (e: TouchEvent) => {
       const g = gestureRef.current;
       if (!g.active) return;
 
-      const clientY = e.touches[0].clientY;
+      const touch = e.touches[0];
+      if (!touch) return;
+      const clientY = touch.clientY;
       updateVelocity(clientY);
 
       // ── Decision phase ──

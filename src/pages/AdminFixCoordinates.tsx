@@ -40,8 +40,8 @@ interface FixResult {
   unitId: string;
   status: "OK" | "NAO_ENCONTRADO" | "ERRO";
   message: string;
-  lat?: number;
-  lng?: number;
+  lat?: number | undefined;
+  lng?: number | undefined;
 }
 
 const REQUEST_DELAY_MS = 1200;
@@ -378,7 +378,7 @@ const AdminFixCoordinates = () => {
                     </p>
 
                     <UnitLocationMiniMap
-                      position={draftPosition}
+                      position={draftPosition ?? null}
                       onChange={(nextPosition) => {
                         setDraftPositions((current) => ({
                           ...current,

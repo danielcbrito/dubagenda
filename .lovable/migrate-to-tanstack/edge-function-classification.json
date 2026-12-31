@@ -1,0 +1,292 @@
+{
+  "functions": [
+    {
+      "name": "admin-refund-pix",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "admin-reset-password",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "ai-security-monitor",
+      "classification": "cron target",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "ai-support-chat",
+      "classification": "Deno-only dependency",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "appointment-reminders",
+      "classification": "cron target",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "atomic-booking",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "cancel-appointment-client",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "cancel-subscription",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "cancellation-debt",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "check-availability",
+      "classification": "custom response",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "check-duplicate-signup",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "check-subscription",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "check-subscription-pix",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "cleanup-pending-payments",
+      "classification": "cron target",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "create-checkout",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "create-payment",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "create-subscription-card",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "create-subscription-pix",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "customer-portal",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "efi-create-pix-charge",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "efi-manage-credentials",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "efi-webhook",
+      "classification": "webhook receiver",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "execute-scheduled-dispatches",
+      "classification": "cron target",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "generate-monthly-report",
+      "classification": "unknown",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "generate-promotion-ai",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "geocode-address",
+      "classification": "custom response",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "google-calendar-sync",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "manage-clients",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "refund-payment",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "release-barber-payment",
+      "classification": "cron target",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "renew-subscription",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "send-confirmation-email",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "send-webhook-event",
+      "classification": "custom response",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "speech-to-text",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "validate-appointment",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "verify-stripe-session",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "wallet-operations",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "wallet-pin",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "whatsapp-verification",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "woovi-create-charge",
+      "classification": "internal-only",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    },
+    {
+      "name": "woovi-webhook",
+      "classification": "webhook receiver",
+      "recommendedPath": "leave on Supabase",
+      "outcome": "left",
+      "signal": "User-constrained Deno business rules, shared endpoint contract, or existing service outside this frontend build-repair scope; no backend relocation."
+    }
+  ],
+  "scope": "Security fixes and restoration of the incomplete frontend upgrade; preserve all existing Deno deployments."
+}

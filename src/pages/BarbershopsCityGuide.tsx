@@ -1,4 +1,4 @@
-import { Link, useParams, Navigate } from "react-router-dom";
+import { Link, useParams, Navigate } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { ChevronRight, MapPin, Scissors, Star } from "lucide-react";
 import { CITY_GUIDES, getCityGuide } from "@/data/cityGuides";

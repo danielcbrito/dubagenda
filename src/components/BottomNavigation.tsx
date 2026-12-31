@@ -1,5 +1,5 @@
 import { ShoppingCart, Scissors, User } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "@/lib/router-compat";
 import { useEffect, useState, type SVGProps } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";

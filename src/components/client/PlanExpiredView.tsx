@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { RenovacaoSheet } from "@/components/plano/RenovacaoSheet";
 import planExpiredIllustration from "@/assets/plan-expired-barber-illustration.jpg";
 

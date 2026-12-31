@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import {
   User,
@@ -51,11 +51,11 @@ import { BarberReviewModal } from "@/components/client/BarberReviewModal";
 interface ProfileRowProps {
   icon: React.ElementType;
   label: string;
-  sublabel?: string;
-  onClick?: () => void;
-  badgeCount?: number;
-  trailing?: React.ReactNode;
-  danger?: boolean;
+  sublabel?: string | undefined;
+  onClick?: (() => void) | undefined;
+  badgeCount?: number | undefined;
+  trailing?: React.ReactNode | undefined;
+  danger?: boolean | undefined;
 }
 function ProfileRow({ icon: Icon, label, sublabel, onClick, badgeCount, trailing, danger }: ProfileRowProps) {
   return (
@@ -184,7 +184,7 @@ export default function ClientePerfil() {
     if (creditsData !== null) setAvailableCredits(Number(creditsData));
 
     const { data: pontosData } = await supabase.from("pontos").select("pontos").eq("user_id", user.id).maybeSingle();
-    if (pontosData) setPoints(pontosData.pontos);
+    if (pontosData) setPoints(pontosData.pontos ?? 0);
 
     const { count } = await supabase.from("agendamentos").select("*", { count: "exact", head: true })
       .eq("user_id", user.id).eq("status", "completed");

@@ -6,14 +6,14 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface PremiumCalendarProps {
-  selectedDate: Date | undefined;
+  selectedDate: Date | null | undefined;
   onSelectDate: (date: Date) => void;
-  disabledDates?: Date[];
-  closedDates?: Date[];
-  closedWeekdays?: number[];
-  minDate?: Date;
-  onMonthChange?: (monthStart: Date, monthEnd: Date) => void;
-  loading?: boolean;
+  disabledDates?: Date[] | undefined;
+  closedDates?: Date[] | undefined;
+  closedWeekdays?: number[] | undefined;
+  minDate?: Date | undefined;
+  onMonthChange?: ((monthStart: Date, monthEnd: Date) => void) | undefined;
+  loading?: boolean | undefined;
 }
 
 export function PremiumCalendar({ selectedDate, onSelectDate, disabledDates = [], closedDates = [], closedWeekdays = [], minDate, onMonthChange, loading = false }: PremiumCalendarProps) {
@@ -140,7 +140,7 @@ export function PremiumCalendar({ selectedDate, onSelectDate, disabledDates = []
                   transition={{ delay: idx * 0.005, duration: 0.15 }}
                   onClick={() => !disabled && onSelectDate(day)}
                   disabled={disabled}
-                  whileTap={!disabled ? { scale: 0.9 } : undefined}
+                  {...(!disabled ? { whileTap: { scale: 0.9 } } : {})}
                   className={cn(
                     "w-[42px] h-[42px] rounded-full flex items-center justify-center transition-all duration-200",
                     disabled

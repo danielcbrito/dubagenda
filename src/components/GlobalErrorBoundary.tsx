@@ -42,7 +42,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
     };
   }
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error("[GlobalErrorBoundary] Erro capturado:", error, errorInfo);
   }
 
@@ -50,7 +50,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
     this.setState({ hasError: false, errorType: "app" });
   };
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       return (
         <InstabilityScreen

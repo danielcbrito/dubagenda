@@ -1,9 +1,9 @@
 interface UnifiedBookingPixResponse {
-  pendingBookingId?: string;
-  pendingBooking?: { expires_at?: string; preco?: number };
+  pendingBookingId?: string | undefined;
+  pendingBooking?: { expires_at?: string | undefined; preco?: number };
   wooviPayment?: {
-    value?: number;
-    pixQrCode?: { encodedImage?: string; payload?: string };
+    value?: number | undefined;
+    pixQrCode?: { encodedImage?: string | undefined; payload?: string };
   };
 }
 
@@ -15,11 +15,11 @@ interface BookingPixInput {
     hora: string;
     duracao: number;
     preco: number;
-    observacoes?: string;
+    observacoes?: string | undefined;
   };
   tenantId: string | null;
   serviceIds: string[];
-  rescheduleFromId?: string;
+  rescheduleFromId?: string | undefined;
   consumeRedemptionOnPaidBooking: boolean;
 }
 

@@ -36,6 +36,7 @@ export function useNotificationManager(userId: string | null) {
       }, 3000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [userId]);
 
   const playNotificationSound = useCallback(() => {

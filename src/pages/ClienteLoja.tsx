@@ -1,7 +1,7 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, ShoppingBag, ShoppingCart, Package, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,7 +40,7 @@ interface BannerSlide {
   id: string;
   imageUrl: string;
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
 }
 
 export default function ClienteLoja() {
@@ -289,7 +289,7 @@ export default function ClienteLoja() {
     const sentinel = categorySentinelRef.current;
     if (!sentinel) return;
     const observer = new IntersectionObserver(
-      ([entry]) => setScrolled(!entry.isIntersecting),
+      ([entry]) => { if (entry) setScrolled(!entry.isIntersecting); },
       { root: scrollRef.current, threshold: 0, rootMargin: "-56px 0px 0px 0px" }
     );
     observer.observe(sentinel);
@@ -804,7 +804,7 @@ function EmptyState({
 }: {
   title: string;
   description: string;
-  action?: React.ReactNode;
+  action?: React.ReactNode | undefined;
 }) {
   return (
     <motion.div

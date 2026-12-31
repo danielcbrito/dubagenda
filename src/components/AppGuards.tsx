@@ -8,60 +8,18 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient, setupQueryPersistence, clearPersistedCache } from "@/lib/queryClient";
 import { AuthProvider, useAuth, getCachedUser } from "@/contexts/AuthProvider";
 import { prefetchClientRoutes } from "@/lib/routePrefetch";
-import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "@/lib/router-compat";
 import { useMaintenanceMode } from "@/hooks/useMaintenanceMode";
 import { useStoreMaintenanceMode } from "@/hooks/useStoreMaintenanceMode";
 import { useRefreshRequired } from "@/hooks/useRefreshRequired";
 import { MaintenanceScreen } from "@/components/MaintenanceScreen";
 import { RefreshRequiredScreen } from "@/components/RefreshRequiredScreen";
-import { RootLayout } from "@/routes/RootLayout";
 
 import { supabase } from "@/integrations/supabase/client";
-import { lazy, Suspense } from "react";
+
 import { SupportChatBubble } from "@/components/support/SupportChatBubble";
 import { getVerifiedAuthUser } from "@/utils/authSession";
 import { applyThemeForRoute } from "@/utils/statusBar";
-
-// Lazy-loaded routes for reduced initial bundle
-const Index = lazy(() => import("./pages/Index"));
-const Auth = lazy(() => import("./pages/Auth"));
-const Login = lazy(() => import("./pages/Login"));
-const AuthCallback = lazy(() => import("./pages/AuthCallback"));
-const EmailVerification = lazy(() => import("./pages/EmailVerification"));
-const VerificarWhatsApp = lazy(() => import("./pages/VerificarWhatsApp"));
-const EscolherVerificacao = lazy(() => import("./pages/EscolherVerificacao"));
-const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
-const CompletarPerfil = lazy(() => import("./pages/CompletarPerfil"));
-const Cliente = lazy(() => import("./pages/Cliente"));
-const ClienteAgendar = lazy(() => import("./pages/ClienteAgendar"));
-const ClienteAssinar = lazy(() => import("./pages/ClienteAssinar"));
-const ClientePagamento = lazy(() => import("./pages/ClientePagamento"));
-const ClientePixCheckout = lazy(() => import("./pages/ClientePixCheckout"));
-const SubscriptionPixCheckout = lazy(() => import("./pages/SubscriptionPixCheckout"));
-const ClienteCarteira = lazy(() => import("./pages/ClienteCarteira"));
-const ClientePerfil = lazy(() => import("./pages/ClientePerfil"));
-const ClienteCupons = lazy(() => import("./pages/ClienteCupons"));
-const ClienteHistorico = lazy(() => import("./pages/ClienteHistorico"));
-const ClienteAvaliacoes = lazy(() => import("./pages/ClienteAvaliacoes"));
-const ClienteIndicacoes = lazy(() => import("./pages/ClienteIndicacoes"));
-const ConviteRedirect = lazy(() => import("./pages/ConviteRedirect"));
-const ClienteDadosPessoais = lazy(() => import("./pages/ClienteDadosPessoais"));
-const ClienteSeguranca = lazy(() => import("./pages/ClienteSeguranca"));
-const ClienteBarbearia = lazy(() => import("./pages/ClienteBarbearia"));
-const ClienteLoja = lazy(() => import("./pages/ClienteLoja"));
-const SupportChat = lazy(() => import("./pages/SupportChat"));
-const NotFound = lazy(() => import("./pages/NotFound"));
-const BarberReviews = lazy(() => import("./pages/BarberReviews"));
-const EscolherBarbearia = lazy(() => import("./pages/EscolherBarbearia"));
-const AdminFixCoordinates = lazy(() => import("./pages/AdminFixCoordinates"));
-const AdminEfiCredenciais = lazy(() => import("./pages/AdminEfiCredenciais"));
-const BarbershopPublic = lazy(() => import("./pages/BarbershopPublic"));
-const BarbershopUnidades = lazy(() => import("./pages/BarbershopUnidades"));
-const BarbershopFotos = lazy(() => import("./pages/BarbershopFotos"));
-const Flowchart = lazy(() => import("./pages/Flowchart"));
-const ResponsivePreview = lazy(() => import("./pages/ResponsivePreview"));
-const BarbershopsCityGuide = lazy(() => import("./pages/BarbershopsCityGuide"));
 
 /** Minimal loading fallback */
 function PageLoader() {
@@ -71,8 +29,6 @@ function PageLoader() {
     </div>
   );
 }
-
-setupQueryPersistence();
 
 // Routes that are always accessible (before login)
 const PUBLIC_ROUTES = [
@@ -88,7 +44,7 @@ const PUBLIC_ROUTES = [
   '/flowchart',
 ];
 
-function MaintenanceWrapper({ children }: { children: React.ReactNode }) {
+export function MaintenanceWrapper({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { 
@@ -110,7 +66,7 @@ function MaintenanceWrapper({ children }: { children: React.ReactNode }) {
   const _segs = location.pathname.split('/').filter(Boolean);
   const _reserved = ['cliente', 'suporte', 'admin', 'auth', 'barbearias', 'b', 'i', 'escolher-barbearia', 'escolher-verificacao', 'verificar-email', 'verificar-whatsapp', 'completar-perfil', 'esqueci-senha', 'resetar-senha', 'flowchart', 'responsive-preview'];
   const isBarbershopSlug = (_segs.length === 1 || _segs.length === 2) &&
-    !_reserved.includes(_segs[0]);
+    !_reserved.includes(_segs[0] ?? "");
 
   // Public routes NEVER wait for maintenance check — render immediately
   if (isPublicRoute || isBarbershopSlug) {
@@ -161,7 +117,7 @@ function MaintenanceWrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
-function StoreMaintenanceGate({ children }: { children: React.ReactNode }) {
+export function StoreMaintenanceGate({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const { isStoreMaintenanceMode, maintenanceMessage, isLoading } = useStoreMaintenanceMode();
 
@@ -190,7 +146,7 @@ function StoreMaintenanceGate({ children }: { children: React.ReactNode }) {
 /**
  * Limpa o cache (memória + persistido) no logout e faz prefetch das rotas quentes.
  */
-function AuthSessionGuard({ children }: { children: React.ReactNode }) {
+export function AuthSessionGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') clearPersistedCache();
@@ -216,7 +172,7 @@ const RESERVED_SEGMENTS = ['cliente', 'suporte', 'admin', 'auth', 'barbearias', 
  * Redireciona usuários logados da landing direto para /cliente.
  * A decisão é SÍNCRONA (sessão lida do storage) — zero tela branca.
  */
-function AuthRedirectGuard({ children }: { children: React.ReactNode }) {
+export function AuthRedirectGuard({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -226,7 +182,7 @@ function AuthRedirectGuard({ children }: { children: React.ReactNode }) {
 
   const segments = location.pathname.split('/').filter(Boolean);
   const isBarbershopSlug = (segments.length === 1 || segments.length === 2) &&
-    !RESERVED_SEGMENTS.includes(segments[0]);
+    !RESERVED_SEGMENTS.includes(segments[0] ?? "");
 
   const shouldRedirect =
     !isPublicRoute && !isBarbershopSlug && location.pathname === '/' && !!getCachedUser();
@@ -242,7 +198,7 @@ function AuthRedirectGuard({ children }: { children: React.ReactNode }) {
 
 
 
-function ScrollLockGuard() {
+export function ScrollLockGuard() {
   const location = useLocation();
 
   useEffect(() => {
@@ -290,7 +246,7 @@ function ScrollLockGuard() {
   return null;
 }
 
-function ThemeColorSync() {
+export function ThemeColorSync() {
   const location = useLocation();
 
   useEffect(() => {
@@ -300,91 +256,11 @@ function ThemeColorSync() {
   return null;
 }
 
-function AppRoutes() {
+
+export function ClientAppEffects({ children }: { children: React.ReactNode }) {
   const { showRefreshOverlay, handleRefresh } = useRefreshRequired();
-
-  return (
-    <AuthSessionGuard>
-      <ThemeColorSync />
-      {showRefreshOverlay && <RefreshRequiredScreen onRefresh={handleRefresh} />}
-      <AuthRedirectGuard>
-        <ScrollLockGuard />
-        <MaintenanceWrapper>
-
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route element={<RootLayout />}>
-                <Route path="/" element={<Index />} />
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/auth/callback" element={<AuthCallback />} />
-                <Route path="/verificar-email" element={<EmailVerification />} />
-                <Route path="/verificar-whatsapp" element={<VerificarWhatsApp />} />
-                <Route path="/escolher-verificacao" element={<EscolherVerificacao />} />
-                <Route path="/esqueci-senha" element={<ForgotPassword />} />
-                <Route path="/resetar-senha" element={<ResetPassword />} />
-                <Route path="/completar-perfil" element={<CompletarPerfil />} />
-                <Route path="/cliente" element={<Cliente />} />
-                <Route path="/cliente/agendar" element={<ClienteAgendar />} />
-                <Route path="/cliente/assinar" element={<ClienteAssinar />} />
-                <Route path="/cliente/pagamento" element={<ClientePagamento />} />
-                <Route path="/cliente/pix-checkout" element={<ClientePixCheckout />} />
-                <Route path="/cliente/assinatura-pix" element={<SubscriptionPixCheckout />} />
-                <Route path="/cliente/carteira" element={<ClienteCarteira />} />
-                <Route path="/cliente/perfil" element={<ClientePerfil />} />
-                <Route path="/cliente/cupons" element={<ClienteCupons />} />
-                <Route path="/cliente/historico" element={<ClienteHistorico />} />
-                <Route path="/cliente/avaliacoes" element={<ClienteAvaliacoes />} />
-                <Route path="/cliente/indicacoes" element={<ClienteIndicacoes />} />
-                <Route path="/cliente/dados-pessoais" element={<ClienteDadosPessoais />} />
-                <Route path="/cliente/seguranca" element={<ClienteSeguranca />} />
-                <Route path="/cliente/barbearia" element={<ClienteBarbearia />} />
-                <Route path="/cliente/loja" element={<StoreMaintenanceGate><ClienteLoja /></StoreMaintenanceGate>} />
-                <Route path="/cliente/barbeiro/:barberId/avaliacoes" element={<BarberReviews />} />
-                <Route path="/suporte" element={<SupportChat />} />
-                <Route path="/escolher-barbearia" element={<EscolherBarbearia />} />
-                <Route path="/admin/fix-coordinates" element={<AdminFixCoordinates />} />
-                <Route path="/admin/efi-credenciais" element={<AdminEfiCredenciais />} />
-                <Route path="/b/:slug/unidades" element={<BarbershopUnidades />} />
-                <Route path="/b/:slug/fotos" element={<BarbershopFotos />} />
-                <Route path="/b/:slug" element={<BarbershopPublic />} />
-                <Route path="/barbearias" element={<BarbershopsCityGuide />} />
-                <Route path="/barbearias/:cidade" element={<BarbershopsCityGuide />} />
-                <Route path="/i/:code" element={<ConviteRedirect />} />
-                <Route path="/barbearia-dub/:code" element={<ConviteRedirect />} />
-                <Route path="/:slug/:code" element={<ConviteRedirect />} />
-                <Route path="/:slug/fotos" element={<BarbershopFotos />} />
-                <Route path="/:slug" element={<BarbershopPublic />} />
-                <Route path="/flowchart" element={<Flowchart />} />
-                <Route path="/responsive-preview" element={<ResponsivePreview />} />
-                {/* Catch-all */}
-                <Route path="*" element={<NotFound />} />
-              </Route>
-            </Routes>
-          </Suspense>
-          <SupportChatBubble />
-        </MaintenanceWrapper>
-      </AuthRedirectGuard>
-    </AuthSessionGuard>
-  );
+  useEffect(() => { setupQueryPersistence(); }, []);
+  return <AuthSessionGuard><ThemeColorSync /><ScrollLockGuard />
+    {showRefreshOverlay && <RefreshRequiredScreen onRefresh={handleRefresh} />}{children}
+  </AuthSessionGuard>;
 }
-
-const App = () => (
-  <HelmetProvider>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} forcedTheme="light">
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <AppRoutes />
-            </BrowserRouter>
-          </TooltipProvider>
-        </AuthProvider>
-      </QueryClientProvider>
-    </ThemeProvider>
-  </HelmetProvider>
-);
-
-export default App;

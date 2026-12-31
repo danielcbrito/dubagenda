@@ -1,18 +1,18 @@
 export interface CancellationDebtItem {
   id: string;
-  agendamento_id?: string;
-  barbeiro_id?: string;
-  barbeiro_nome?: string;
-  motivo?: 'cancelamento_tardio' | 'falta' | string;
+  agendamento_id?: string | undefined;
+  barbeiro_id?: string | undefined;
+  barbeiro_nome?: string | undefined;
+  motivo?: 'cancelamento_tardio' | 'falta' | string | undefined;
   valor_taxa: number;
-  tipo_taxa?: 'porcentagem' | 'fixo' | string;
-  porcentagem_aplicada?: number | null;
-  valor_servico_original?: number;
+  tipo_taxa?: 'porcentagem' | 'fixo' | string | undefined;
+  porcentagem_aplicada?: number | null | undefined;
+  valor_servico_original?: number | undefined;
   status: string; // 'pendente' | 'pago' | 'dispensado' | 'liberado_manual'
-  created_at?: string;
-  paid_at?: string;
-  correlation_id?: string;
-  tenant_id?: string;
+  created_at?: string | undefined;
+  paid_at?: string | undefined;
+  correlation_id?: string | undefined;
+  tenant_id?: string | undefined;
 }
 
 export interface CancellationDebt {
@@ -21,14 +21,14 @@ export interface CancellationDebt {
   debito: {
     id: string;
     cliente_id: string;
-    cliente_nome?: string;
-    cliente_telefone?: string;
-    barbeiro_id?: string;
-    agendamento_id?: string;
+    cliente_nome?: string | undefined;
+    cliente_telefone?: string | undefined;
+    barbeiro_id?: string | undefined;
+    agendamento_id?: string | undefined;
     valor_taxa: number;
-    total_pendente?: number;
+    total_pendente?: number | undefined;
     status: string;
-    itens?: CancellationDebtItem[];
+    itens?: CancellationDebtItem[] | undefined;
   };
 }
 
@@ -102,23 +102,23 @@ type DebtEvent = { eventType: string; new?: Record<string, unknown>; old?: Recor
 /** Apply authoritative release events only to the matching debt; never clear other tenants' debts. */
 export function applyDebtRelease(debts: CancellationDebt[], event: DebtEvent, userId: string): CancellationDebt[] {
   if (event.eventType === 'DELETE') {
-    return debts.filter(debt => debt.row_id !== event.old?.id);
+    return debts.filter(debt => debt.row_id !== event.old?.["id"]);
   }
   if (event.eventType !== 'UPDATE') return debts;
   const row = event.new;
-  if (!row || row.chave !== `debito_cancelamento_${userId}` || row.categoria !== 'debitos_cliente' || typeof row.valor !== 'string') return debts;
+  if (!row || row["chave"] !== `debito_cancelamento_${userId}` || row["categoria"] !== 'debitos_cliente' || typeof row["valor"] !== 'string') return debts;
   try {
-    const parsed = JSON.parse(row.valor);
+    const parsed = JSON.parse(row["valor"]);
     if (parsed?.cliente_id !== userId) return debts;
     if (['pago', 'dispensado', 'liberado_manual'].includes(parsed?.status) || (parsed?.total_pendente === 0)) {
-      return debts.filter(debt => !(debt.row_id === row.id && debt.tenant_id === row.tenant_id));
+      return debts.filter(debt => !(debt.row_id === row["id"] && debt["tenant_id"] === row["tenant_id"]));
     }
     // Se ainda está pendente mas atualizou itens/valores, reflete o novo débito
     return debts.map(debt => {
-      if (debt.row_id === row.id && debt.tenant_id === row.tenant_id) {
+      if (debt.row_id === row["id"] && debt["tenant_id"] === row["tenant_id"]) {
         return {
-          row_id: row.id as number,
-          tenant_id: row.tenant_id as string,
+          row_id: row["id"] as number,
+          tenant_id: row["tenant_id"] as string,
           debito: parsed,
         };
       }

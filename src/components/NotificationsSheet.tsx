@@ -12,7 +12,7 @@ import {
   MessageCircleWarning,
 } from "lucide-react";
 import { BackArrow } from "@/components/ui/back-arrow";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,15 +23,15 @@ interface Notification {
   tipo: string;
   titulo: string;
   mensagem: string;
-  lida: boolean;
-  created_at: string;
+  lida: boolean | null;
+  created_at: string | null;
   agendamento_id: string | null;
 }
 
 interface NotificationsSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  userId: string;
+  userId?: string | undefined;
 }
 
 function getNotifIcon(tipo: string, titulo: string) {
@@ -55,7 +55,7 @@ function renderMessage(mensagem: string, isCancelamento: boolean) {
   if (!isCancelamento) return mensagem;
   const creditMatch = mensagem.match(/(R\$\s*[\d.,]+)/);
   if (!creditMatch) return mensagem;
-  const parts = mensagem.split(creditMatch[1]);
+  const parts = mensagem.split(creditMatch[1] ?? "");
   return (
     <>
       {parts[0]}
@@ -124,7 +124,7 @@ function NotificationCard({
 
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-muted-foreground/40 tabular-nums">
-              {formatDistanceToNow(new Date(notification.created_at), {
+              {formatDistanceToNow(new Date(notification.created_at ?? 0), {
                 addSuffix: true,
                 locale: ptBR,
               })}
@@ -221,6 +221,7 @@ export function NotificationsSheet({ open, onOpenChange, userId }: Notifications
   };
 
   const markAllAsRead = async () => {
+    if (!userId) return;
     try {
       const { error } = await supabase
         .from("notificacoes")

@@ -1,0 +1,1156 @@
+[
+  {
+    "routePath": "/",
+    "routeFile": "src/routes/index.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/auth",
+    "routeFile": "src/routes/auth.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/login",
+    "routeFile": "src/routes/login.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/auth/callback",
+    "routeFile": "src/routes/auth_.callback.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/verificar-email",
+    "routeFile": "src/routes/verificar-email.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/verificar-whatsapp",
+    "routeFile": "src/routes/verificar-whatsapp.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/escolher-verificacao",
+    "routeFile": "src/routes/escolher-verificacao.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/esqueci-senha",
+    "routeFile": "src/routes/esqueci-senha.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/resetar-senha",
+    "routeFile": "src/routes/resetar-senha.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/completar-perfil",
+    "routeFile": "src/routes/completar-perfil.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente",
+    "routeFile": "src/routes/cliente.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/agendar",
+    "routeFile": "src/routes/cliente_.agendar.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/assinar",
+    "routeFile": "src/routes/cliente_.assinar.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/pagamento",
+    "routeFile": "src/routes/cliente_.pagamento.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/pix-checkout",
+    "routeFile": "src/routes/cliente_.pix-checkout.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/assinatura-pix",
+    "routeFile": "src/routes/cliente_.assinatura-pix.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/carteira",
+    "routeFile": "src/routes/cliente_.carteira.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/perfil",
+    "routeFile": "src/routes/cliente_.perfil.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/cupons",
+    "routeFile": "src/routes/cliente_.cupons.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/historico",
+    "routeFile": "src/routes/cliente_.historico.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/avaliacoes",
+    "routeFile": "src/routes/cliente_.avaliacoes.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/indicacoes",
+    "routeFile": "src/routes/cliente_.indicacoes.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/dados-pessoais",
+    "routeFile": "src/routes/cliente_.dados-pessoais.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/seguranca",
+    "routeFile": "src/routes/cliente_.seguranca.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/barbearia",
+    "routeFile": "src/routes/cliente_.barbearia.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/loja",
+    "routeFile": "src/routes/cliente_.loja.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      },
+      {
+        "name": "StoreMaintenanceGate",
+        "openingTag": "<StoreMaintenanceGate>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 342,
+          "openingTag": "<StoreMaintenanceGate>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/cliente/barbeiro/:barberId/avaliacoes",
+    "routeFile": "src/routes/cliente_.barbeiro_.$barberId_.avaliacoes.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/suporte",
+    "routeFile": "src/routes/suporte.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/escolher-barbearia",
+    "routeFile": "src/routes/escolher-barbearia.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/fix-coordinates",
+    "routeFile": "src/routes/admin_.fix-coordinates.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/admin/efi-credenciais",
+    "routeFile": "src/routes/admin_.efi-credenciais.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/b/:slug/unidades",
+    "routeFile": "src/routes/b_.$slug_.unidades.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/b/:slug/fotos",
+    "routeFile": "src/routes/b_.$slug_.fotos.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/b/:slug",
+    "routeFile": "src/routes/b_.$slug.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/barbearias",
+    "routeFile": "src/routes/barbearias.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/barbearias/:cidade",
+    "routeFile": "src/routes/barbearias_.$cidade.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/i/:code",
+    "routeFile": "src/routes/i_.$code.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/barbearia-dub/:code",
+    "routeFile": "src/routes/barbearia-dub_.$code.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/:slug/:code",
+    "routeFile": "src/routes/$slug_.$code.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/:slug/fotos",
+    "routeFile": "src/routes/$slug_.fotos.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/:slug",
+    "routeFile": "src/routes/$slug.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/flowchart",
+    "routeFile": "src/routes/flowchart.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "/responsive-preview",
+    "routeFile": "src/routes/responsive-preview.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  },
+  {
+    "routePath": "$",
+    "routeFile": "src/routes/$.tsx",
+    "wrappers": [
+      {
+        "name": "AuthRedirectGuard",
+        "openingTag": "<AuthRedirectGuard>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>"
+        }
+      },
+      {
+        "name": "MaintenanceWrapper",
+        "openingTag": "<MaintenanceWrapper>",
+        "props": [],
+        "sourceUsage": {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>"
+        }
+      }
+    ]
+  }
+]

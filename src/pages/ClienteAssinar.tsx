@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { sendAssinaturaCashCriadaEvent } from "@/lib/webhookService";
 import { BackArrow } from "@/components/ui/back-arrow";
@@ -61,11 +61,11 @@ function BarbershopCard({
   onSelect,
   disabled,
 }: {
-  tenant?: Tenant;
-  isDub?: boolean;
+  tenant?: Tenant | undefined;
+  isDub?: boolean | undefined;
   isSelected: boolean;
   onSelect: () => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }) {
   const name = isDub ? "Barbearia DUB" : tenant?.nome || "";
   const subtitle = isDub
@@ -481,7 +481,7 @@ const ClienteAssinar = () => {
   // Recuperação de segurança para evitar tela branca no step 4
   useEffect(() => {
     if (step === 4 && !selectedPlan && plans.length > 0) {
-      setSelectedPlan(plans[0]);
+      setSelectedPlan(plans[0] ?? null);
     }
   }, [step, selectedPlan, plans]);
 

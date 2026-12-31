@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Copy, Check, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { BackArrow } from "@/components/ui/back-arrow";

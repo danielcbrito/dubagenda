@@ -1,0 +1,51 @@
+{
+  "library": "custom",
+  "wrappers": [
+    {
+      "name": "AuthRedirectGuard",
+      "file": "src/App.tsx",
+      "behavior": "Preserved original gating behavior",
+      "props": [],
+      "usages": [
+        {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 310,
+          "openingTag": "<AuthRedirectGuard>",
+          "props": [],
+          "context": "Original route configuration"
+        }
+      ]
+    },
+    {
+      "name": "MaintenanceWrapper",
+      "file": "src/App.tsx",
+      "behavior": "Preserved original gating behavior",
+      "props": [],
+      "usages": [
+        {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 312,
+          "openingTag": "<MaintenanceWrapper>",
+          "props": [],
+          "context": "Original route configuration"
+        }
+      ]
+    },
+    {
+      "name": "StoreMaintenanceGate",
+      "file": "src/App.tsx",
+      "behavior": "Preserved original gating behavior",
+      "props": [],
+      "usages": [
+        {
+          "file": "/tmp/migrate-to-tanstack/App.tsx.bak",
+          "line": 342,
+          "openingTag": "<StoreMaintenanceGate>",
+          "props": [],
+          "context": "Original route configuration"
+        }
+      ]
+    }
+  ],
+  "notes": []
+}

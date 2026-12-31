@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { useAuth } from '@/contexts/AuthProvider';
 import { useDividas } from '@/hooks/useDividas';
 import { DebtPaymentModal } from '@/components/DebtPaymentModal';
@@ -40,6 +40,7 @@ export function CancellationDebtGate() {
     if (!hasDebt) {
       setIsOpen(false);
     }
+    return undefined;
   }, [hasDebt, dismissed, isExcludedRoute]);
 
   if (!hasDebt || isExcludedRoute) {

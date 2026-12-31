@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { Copy, Share2, Gift, Users, MessageCircle, Loader2, MousePointerClick, UserPlus, CalendarCheck, CheckCircle2, XCircle, Trophy, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,11 +24,11 @@ interface Indicacao {
   indicado_id: string | null;
   status: string;
   criado_em: string;
-  indicado_nome?: string | null;
-  indicado_email?: string | null;
+  indicado_nome?: string | null | undefined;
+  indicado_email?: string | null | undefined;
 }
 
-const STATUS_META: Record<string, { label: string; color: string; Icon: any }> = {
+const STATUS_META: { [key: string]: { label: string; color: string; Icon: any }; pendente: { label: string; color: string; Icon: any } } = {
   link_clicked: {
     label: "Entrou no link",
     color: "bg-sky-500/10 text-sky-600 dark:text-sky-400 ring-1 ring-sky-500/20",
@@ -486,7 +486,7 @@ export default function ClienteIndicacoes() {
             ) : (
               <div className="space-y-2">
                 {indicacoes.map((ind, idx) => {
-                  const meta = STATUS_META[ind.status] || STATUS_META.pendente;
+                  const meta = STATUS_META[ind.status] || STATUS_META["pendente"];
                   const Icon = meta.Icon;
                   const isClick = ind.status === "link_clicked";
                   return (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -92,7 +92,7 @@ export default function AdminEfiCredenciais() {
     const reader = new FileReader();
     reader.onload = () => {
       const result = reader.result as string;
-      resolve(result.split(",")[1]); // remove data:...;base64,
+      resolve(result.split(",")[1] ?? ""); // remove data:...;base64,
     };
     reader.onerror = reject;
     reader.readAsDataURL(file);
@@ -113,9 +113,10 @@ export default function AdminEfiCredenciais() {
   };
 
   const handleSave = async () => {
-    if (!selectedBarber) return toast.error("Selecione um barbeiro");
+    if (!selectedBarber) { toast.error("Selecione um barbeiro"); return; }
     if (!clientId || !clientSecret || !pixKey || !certFile || !certPassword) {
-      return toast.error("Preencha todos os campos e anexe o .p12");
+      toast.error("Preencha todos os campos e anexe o .p12");
+      return;
     }
     try {
       const cert_p12_base64 = await fileToBase64(certFile);

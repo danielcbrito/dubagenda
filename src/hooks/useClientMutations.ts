@@ -6,14 +6,14 @@ interface CancelAppointmentParams {
   appointmentId: string;
   /** Used for webhook fire-and-forget (service name, date, time, etc.) */
   appointmentMeta?: {
-    servico?: string;
-    data?: string;
-    hora?: string;
-    preco?: number;
-    barbeiro_id?: string;
+    servico?: string | undefined;
+    data?: string | undefined;
+    hora?: string | undefined;
+    preco?: number | undefined;
+    barbeiro_id?: string | undefined;
   };
-  onSuccess?: () => void;
-  onOptimisticRemove?: (appointmentId: string) => void;
+  onSuccess?: (() => void) | undefined;
+  onOptimisticRemove?: ((appointmentId: string) => void) | undefined;
 }
 
 export function useCancelAppointment() {
@@ -62,7 +62,7 @@ export function useCancelAppointment() {
 
 interface CancelPendingBookingParams {
   bookingId: string;
-  asaasPaymentId?: string | null;
+  asaasPaymentId?: string | null | undefined;
 }
 
 export function useCancelarReservaPendente() {

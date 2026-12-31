@@ -4,18 +4,18 @@ import { motion, useReducedMotion } from "framer-motion";
 interface PlanTrackerCardProps {
   planName: string;
   usedAppointments: number;
-  totalAppointments?: number | null;
-  nextBillingDate?: string | null;
-  paymentMethod?: string | null;
+  totalAppointments?: number | null | undefined;
+  nextBillingDate?: string | null | undefined;
+  paymentMethod?: string | null | undefined;
   onViewDetails: () => void;
-  servicoNome?: string;
-  planDescription?: string | null;
-  diasRestantes?: number;
-  assinaturaId?: string;
-  planoPreco?: number;
-  userId?: string;
-  onRenovado?: () => void;
-  cashPending?: boolean;
+  servicoNome?: string | undefined;
+  planDescription?: string | null | undefined;
+  diasRestantes?: number | undefined;
+  assinaturaId?: string | undefined;
+  planoPreco?: number | undefined;
+  userId?: string | undefined;
+  onRenovado?: (() => void) | undefined;
+  cashPending?: boolean | undefined;
 }
 
 /**

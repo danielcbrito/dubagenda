@@ -35,8 +35,8 @@ export function useBarberRatings(barberIds: string[]) {
         if (!grouped[row.barber_id]) {
           grouped[row.barber_id] = { total: 0, count: 0 };
         }
-        grouped[row.barber_id].total += row.rating;
-        grouped[row.barber_id].count += 1;
+        grouped[row.barber_id]!.total += row.rating;
+        grouped[row.barber_id]!.count += 1;
       });
 
       const result: Record<string, BarberRating> = {};

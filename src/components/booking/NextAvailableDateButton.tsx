@@ -8,7 +8,7 @@ interface NextAvailableDateButtonProps {
   selectedDate: Date | null;
   barberId: string | undefined;
   serviceDuration: number;
-  tenantId?: string | null;
+  tenantId?: string | null | undefined;
   onSelectDate: (date: Date) => void;
 }
 
@@ -48,7 +48,7 @@ export function NextAvailableDateButton({
         }));
         const availableIndex = results.findIndex(Boolean);
         if (availableIndex >= 0) {
-          if (!cancelled) setNextDate(candidates[availableIndex]);
+          if (!cancelled) setNextDate(candidates[availableIndex] ?? null);
           break;
         }
       }

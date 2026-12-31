@@ -32,48 +32,48 @@ function formatPhoneForWhatsApp(phone: string | null | undefined): string {
 interface WebhookEventData {
   // Identificação do evento
   evento: string;
-  evento_id?: string;
-  descricao?: string;
-  timestamp?: string;
+  evento_id?: string | undefined;
+  descricao?: string | undefined;
+  timestamp?: string | undefined;
 
   // Dados do agendamento
-  agendamento_id?: string;
-  data?: string;
-  hora?: string;
-  duracao_minutos?: number;
-  status?: string;
-  tipo_agendamento?: string;
-  observacoes?: string;
+  agendamento_id?: string | undefined;
+  data?: string | undefined;
+  hora?: string | undefined;
+  duracao_minutos?: number | undefined;
+  status?: string | undefined;
+  tipo_agendamento?: string | undefined;
+  observacoes?: string | undefined;
 
   // Dados do serviço
-  servico_id?: string;
-  servico?: string;
+  servico_id?: string | undefined;
+  servico?: string | undefined;
   
   // Dados financeiros
-  preco?: number;
-  valor_total?: number;
-  valor_pago_app?: number;
-  valor_pago_creditos?: number;
-  metodo_pagamento?: string;
-  saldo_creditos_restante?: number;
+  preco?: number | undefined;
+  valor_total?: number | undefined;
+  valor_pago_app?: number | undefined;
+  valor_pago_creditos?: number | undefined;
+  metodo_pagamento?: string | undefined;
+  saldo_creditos_restante?: number | undefined;
 
   // Dados do cliente
-  cliente_id?: string;
-  cliente_nome?: string;
-  cliente_telefone?: string;
-  cliente_telefone_whatsapp?: string; // Formato: NUMERO@s.whatsapp.net
-  cliente_email?: string;
-  cliente_cpf?: string;
+  cliente_id?: string | undefined;
+  cliente_nome?: string | undefined;
+  cliente_telefone?: string | null | undefined;
+  cliente_telefone_whatsapp?: string | undefined; // Formato: NUMERO@s.whatsapp.net
+  cliente_email?: string | null | undefined;
+  cliente_cpf?: string | null | undefined;
 
   // Dados do barbeiro
-  barbeiro_id?: string;
-  barbeiro_nome?: string;
+  barbeiro_id?: string | undefined;
+  barbeiro_nome?: string | undefined;
 
   // Mensagens e detalhes extras
-  mensagem_barbeiro?: string;
-  mensagem?: string;
-  motivo?: string;
-  detalhes?: Record<string, unknown>;
+  mensagem_barbeiro?: string | undefined;
+  mensagem?: string | undefined;
+  motivo?: string | undefined;
+  detalhes?: Record<string, unknown> | undefined;
 }
 
 /**
@@ -207,19 +207,19 @@ export async function sendNovoAgendamentoEvent(data: {
   agendamento_id: string;
   cliente_id: string;
   cliente_nome: string;
-  cliente_telefone?: string;
-  cliente_email?: string;
+  cliente_telefone?: string | null | undefined;
+  cliente_email?: string | null | undefined;
   servico: string;
-  servico_id?: string;
+  servico_id?: string | undefined;
   data: string;
   hora: string;
-  duracao_minutos?: number;
+  duracao_minutos?: number | undefined;
   preco: number;
-  metodo_pagamento?: string;
-  barbeiro_id?: string;
-  barbeiro_nome?: string;
-  tipo_agendamento?: string;
-  observacoes?: string;
+  metodo_pagamento?: string | undefined;
+  barbeiro_id?: string | undefined;
+  barbeiro_nome?: string | undefined;
+  tipo_agendamento?: string | undefined;
+  observacoes?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
   const saldoCreditos = await getSaldoCreditos(data.cliente_id);
@@ -267,12 +267,12 @@ export async function sendNovoAgendamentoEvent(data: {
 export async function sendAgendamentoConfirmadoEvent(data: {
   agendamento_id: string;
   cliente_id: string;
-  cliente_nome?: string;
+  cliente_nome?: string | undefined;
   servico: string;
   data: string;
   hora: string;
   preco: number;
-  barbeiro_id?: string;
+  barbeiro_id?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
   let barbeiro = { id: '', nome: '' };
@@ -311,12 +311,12 @@ export async function sendAgendamentoConfirmadoEvent(data: {
 export async function sendRemarcacaoSolicitadaEvent(data: {
   agendamento_id: string;
   cliente_id: string;
-  cliente_nome?: string;
-  servico?: string;
-  data?: string;
-  hora?: string;
+  cliente_nome?: string | undefined;
+  servico?: string | undefined;
+  data?: string | undefined;
+  hora?: string | undefined;
   mensagem_barbeiro: string;
-  barbeiro_id?: string;
+  barbeiro_id?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
   let barbeiro = { id: '', nome: '' };
@@ -354,13 +354,13 @@ export async function sendRemarcacaoSolicitadaEvent(data: {
 export async function sendRemarcacaoConcluidaEvent(data: {
   agendamento_id: string;
   cliente_id: string;
-  cliente_nome?: string;
-  servico?: string;
+  cliente_nome?: string | undefined;
+  servico?: string | undefined;
   data: string;
   hora: string;
-  preco?: number;
-  data_anterior?: string;
-  hora_anterior?: string;
+  preco?: number | undefined;
+  data_anterior?: string | undefined;
+  hora_anterior?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
 
@@ -396,10 +396,10 @@ export async function sendRemarcacaoConcluidaEvent(data: {
 export async function sendAtendimentoIniciadoEvent(data: {
   agendamento_id: string;
   cliente_id: string;
-  servico?: string;
-  data?: string;
-  hora?: string;
-  barbeiro_id?: string;
+  servico?: string | undefined;
+  data?: string | undefined;
+  hora?: string | undefined;
+  barbeiro_id?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
   let barbeiro = { id: '', nome: '' };
@@ -434,12 +434,12 @@ export async function sendAtendimentoIniciadoEvent(data: {
 export async function sendAtendimentoFinalizadoEvent(data: {
   agendamento_id: string;
   cliente_id: string;
-  servico?: string;
-  data?: string;
-  hora?: string;
-  preco?: number;
-  barbeiro_id?: string;
-  ponto_liberado?: boolean;
+  servico?: string | undefined;
+  data?: string | undefined;
+  hora?: string | undefined;
+  preco?: number | undefined;
+  barbeiro_id?: string | undefined;
+  ponto_liberado?: boolean | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
   const saldoCreditos = await getSaldoCreditos(data.cliente_id);
@@ -485,14 +485,14 @@ export async function sendAtendimentoFinalizadoEvent(data: {
 export async function sendPagamentoRealizadoEvent(data: {
   agendamento_id: string;
   cliente_id: string;
-  cliente_nome?: string;
-  servico?: string;
-  data?: string;
-  hora?: string;
+  cliente_nome?: string | undefined;
+  servico?: string | undefined;
+  data?: string | undefined;
+  hora?: string | undefined;
   preco: number;
   metodo_pagamento: string;
-  valor_pago_app?: number;
-  valor_pago_creditos?: number;
+  valor_pago_app?: number | undefined;
+  valor_pago_creditos?: number | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
   const saldoCreditos = await getSaldoCreditos(data.cliente_id);
@@ -532,9 +532,9 @@ export async function sendPagamentoRealizadoEvent(data: {
 export async function sendPagamentoCreditosEvent(data: {
   agendamento_id: string;
   cliente_id: string;
-  servico?: string;
-  data?: string;
-  hora?: string;
+  servico?: string | undefined;
+  data?: string | undefined;
+  hora?: string | undefined;
   valor_creditos: number;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
@@ -575,7 +575,7 @@ export async function sendCreditoAdicionadoEvent(data: {
   cliente_id: string;
   valor: number;
   origem: string;
-  agendamento_origem_id?: string;
+  agendamento_origem_id?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
   const saldoCreditos = await getSaldoCreditos(data.cliente_id);
@@ -605,7 +605,7 @@ export async function sendCreditoAdicionadoEvent(data: {
 export async function sendCreditoUsadoEvent(data: {
   cliente_id: string;
   valor_usado: number;
-  agendamento_id?: string;
+  agendamento_id?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
   const saldoCreditos = await getSaldoCreditos(data.cliente_id);
@@ -667,8 +667,8 @@ export async function sendCreditoEstornadoEvent(data: {
 export async function sendClienteCriadoEvent(data: {
   cliente_id: string;
   cliente_nome: string;
-  cliente_telefone?: string;
-  cliente_email?: string;
+  cliente_telefone?: string | null | undefined;
+  cliente_email?: string | null | undefined;
 }): Promise<void> {
   await sendWebhookEvent({
     evento: 'cliente_criado',
@@ -687,7 +687,7 @@ export async function sendClienteCriadoEvent(data: {
  */
 export async function sendClienteAtualizadoEvent(data: {
   cliente_id: string;
-  campos_alterados?: string[];
+  campos_alterados?: string[] | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
 
@@ -717,9 +717,9 @@ export async function sendClienteAtualizadoEvent(data: {
 export async function sendClienteAguardandoEvent(data: {
   agendamento_id: string;
   cliente_id: string;
-  servico?: string;
-  data?: string;
-  hora?: string;
+  servico?: string | undefined;
+  data?: string | undefined;
+  hora?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
 
@@ -747,9 +747,9 @@ export async function sendClienteAguardandoEvent(data: {
 export async function sendClienteNaoCompareceuEvent(data: {
   agendamento_id: string;
   cliente_id: string;
-  servico?: string;
-  data?: string;
-  hora?: string;
+  servico?: string | undefined;
+  data?: string | undefined;
+  hora?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
 
@@ -779,9 +779,9 @@ export async function sendStatusAlteradoEvent(data: {
   cliente_id: string;
   status_anterior: string;
   status_novo: string;
-  servico?: string;
-  data?: string;
-  hora?: string;
+  servico?: string | undefined;
+  data?: string | undefined;
+  hora?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
 
@@ -865,7 +865,7 @@ export async function sendHorarioAtualizadoEvent(data: {
   hora_anterior: string;
   data_nova: string;
   hora_nova: string;
-  servico?: string;
+  servico?: string | undefined;
 }): Promise<void> {
   const cliente = await getClienteCompleto(data.cliente_id);
 

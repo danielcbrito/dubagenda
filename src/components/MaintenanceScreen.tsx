@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import logoDub from "@/assets/logo-dub.png";
 
 interface MaintenanceScreenProps {
-  message?: string;
+  message?: string | undefined;
   onExit: () => void;
 }
 

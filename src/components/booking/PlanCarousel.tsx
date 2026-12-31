@@ -28,11 +28,13 @@ export interface Plan {
   servicos?: { id: string; nome: string }[];
 }
 
+import type { PlanWithAvailability } from "@/hooks/usePlansAvailability";
+
 interface PlanCarouselProps {
-  plans: Plan[];
+  plans: PlanWithAvailability[];
   currentPlanIndex: number;
   setCurrentPlanIndex: (i: number) => void;
-  onSelectPlan: (plan: Plan) => void;
+  onSelectPlan: (plan: PlanWithAvailability) => void;
   hasActiveSubscription: boolean;
   selectedTenantId: string | null | "dub";
   selectedShopName: string;

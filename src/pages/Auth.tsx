@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -21,11 +21,11 @@ type AuthStep = "email" | "password" | "magic_sent";
 interface AuthShellProps {
   headerTitle: string;
   title: string;
-  subtitle?: React.ReactNode;
+  subtitle?: React.ReactNode | undefined;
   stepKey: string;
   children: React.ReactNode;
   footer: React.ReactNode;
-  bottomHint?: React.ReactNode;
+  bottomHint?: React.ReactNode | undefined;
   onBack: () => void;
 }
 
@@ -121,11 +121,11 @@ const AuthShell: React.FC<AuthShellProps> = ({
 };
 
 interface ContinueButtonProps {
-  onClick?: () => void;
-  disabled?: boolean;
-  loading?: boolean;
-  label?: string;
-  type?: "button" | "submit";
+  onClick?: (() => void) | undefined;
+  disabled?: boolean | undefined;
+  loading?: boolean | undefined;
+  label?: string | undefined;
+  type?: "button" | "submit" | undefined;
 }
 
 const ContinueButtonBase: React.FC<ContinueButtonProps> = ({
@@ -170,7 +170,7 @@ const Auth = () => {
   // Real-time duplicate detection state
   const [emailExists, setEmailExists] = useState(false);
   const [checkingEmail, setCheckingEmail] = useState(false);
-  const debounceRef = useRef<ReturnType<typeof setTimeout>>();
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   // ── Signup multi-step: Nome → Email → WhatsApp → Senha → OTP ──
   type SignupStep = "nome" | "email" | "phone" | "password" | "otp";
@@ -245,6 +245,7 @@ const Auth = () => {
       const t = setTimeout(() => setCooldownTimer(c => c - 1), 1000);
       return () => clearTimeout(t);
     }
+    return undefined;
   }, [cooldownTimer]);
 
   // Focus password when the accelerated login route opens directly in password step
@@ -451,7 +452,7 @@ const Auth = () => {
           .maybeSingle()
           .then(({ data: p }) => {
             saveLastAccount({
-              nome: p?.nome ?? data.user.user_metadata?.nome ?? null,
+              nome: p?.["nome"] ?? data.user.user_metadata?.["nome"] ?? null,
               email: data.user.email ?? email.trim(),
               avatar_url: p?.avatar_url ?? null,
             });
@@ -460,7 +461,7 @@ const Auth = () => {
       }
     } catch (err) {
       if (err instanceof z.ZodError) {
-        toast.error(err.errors[0].message);
+        toast.error(err.errors[0]?.message ?? "Confira os dados informados");
       } else {
         toast.error("Erro ao processar login");
       }
@@ -692,7 +693,7 @@ const Auth = () => {
           await supabase.rpc("registrar_indicacao", {
             p_indicado_id: userId,
             p_codigo: pendingRef.trim().toUpperCase(),
-            p_session_id: sid,
+            ...(sid ? { p_session_id: sid } : {}),
           });
           sessionStorage.removeItem("pending_referral_code");
           sessionStorage.removeItem("pending_referral_session_id");
@@ -762,11 +763,11 @@ const Auth = () => {
     const C: React.FC<{
       headerTitle: string;
       title: string;
-      subtitle?: React.ReactNode;
+      subtitle?: React.ReactNode | undefined;
       stepKey: string;
       children: React.ReactNode;
       footer: React.ReactNode;
-      bottomHint?: React.ReactNode;
+      bottomHint?: React.ReactNode | undefined;
     }> = (props) => (
       <AuthShell {...props} onBack={stableOnBack} />
     );

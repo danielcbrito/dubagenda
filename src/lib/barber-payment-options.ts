@@ -39,8 +39,8 @@ export function parseBarberPaymentOptions(value?: string | null): BarberPaymentO
     if (!parsed || typeof parsed !== 'object') return defaults;
     const config = parsed as Record<string, unknown>;
     return {
-      pix: typeof config.pix === 'boolean' ? config.pix : true,
-      barbearia: typeof config.barbearia === 'boolean' ? config.barbearia : true,
+      pix: typeof config["pix"] === 'boolean' ? config["pix"] : true,
+      barbearia: typeof config["barbearia"] === 'boolean' ? config["barbearia"] : true,
     };
   } catch {
     return defaults;

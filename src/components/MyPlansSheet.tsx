@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,25 +27,25 @@ import {
 
 interface Subscription {
   id: string;
-  status: string;
+  status: string | null;
   next_billing_date: string | null;
   payment_method: string | null;
-  barbeiro_id?: string | null;
+  barbeiro_id?: string | null | undefined;
   plano: {
     id: string;
     nome: string;
-    descricao: string;
+    descricao: string | null;
     preco_mensal: number;
     beneficios_json: any;
-    limite_agendamentos_mes?: number;
+    limite_agendamentos_mes?: number | null | undefined;
   };
 }
 
 interface MyPlansSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  userId?: string;
-  onSubscriptionChanged?: () => void;
+  userId?: string | undefined;
+  onSubscriptionChanged?: (() => void) | undefined;
 }
 
 type LoadingState = "idle" | "loading" | "error" | "success";
@@ -115,7 +115,7 @@ export function MyPlansSheet({ open, onOpenChange, userId, onSubscriptionChanged
         if (data.next_billing_date) {
           const cycleStart = new Date(`${data.next_billing_date}T12:00:00`);
           cycleStart.setMonth(cycleStart.getMonth() - 1);
-          const cycleStartDate = cycleStart.toISOString().split('T')[0];
+          const cycleStartDate = cycleStart.toISOString().slice(0, 10);
 
           const { data: usageCount, error: usageError } = await supabase.rpc('count_subscription_uses_in_cycle', {
             p_assinatura_id: data.id,

@@ -36,7 +36,7 @@ interface MapUnit {
   latitude: number | null;
   longitude: number | null;
   brandName: string;
-  barbersCount?: number;
+  barbersCount?: number | undefined;
 }
 
 interface DiscoverMapProps {
@@ -45,7 +45,7 @@ interface DiscoverMapProps {
   selectedId: string | null;
   onSelectUnit: (id: string) => void;
   onRecenter: () => void;
-  onBoundsChange?: (bounds: L.LatLngBounds) => void;
+  onBoundsChange?: ((bounds: L.LatLngBounds) => void) | undefined;
   mapStyle: "satellite" | "street";
 }
 
@@ -204,7 +204,7 @@ export function DiscoverMap({
   const defaultCenter: L.LatLngExpression = userLocation
     ? [userLocation.lat, userLocation.lng]
     : mappableUnits.length > 0
-      ? [mappableUnits[0].latitude, mappableUnits[0].longitude]
+      ? [mappableUnits[0]!.latitude, mappableUnits[0]!.longitude]
       : [-23.55, -46.63];
 
   const initialZoom = useMemo(() => {
@@ -325,7 +325,7 @@ export function DiscoverMap({
     }
 
     if (mappableUnits.length > 0) {
-      const primaryUnit = mappableUnits[0];
+      const primaryUnit = mappableUnits[0]!;
       const offset = getOffsetCenter(map, primaryUnit.latitude, primaryUnit.longitude, initialZoom);
       map.flyTo(offset, initialZoom, { duration: 0.8 });
     }

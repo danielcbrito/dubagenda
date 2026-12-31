@@ -31,10 +31,10 @@ interface OrbitItem {
   orbit: number;
   angle: number;
   size: number;
-  isAvatar?: boolean;
-  avatarBg?: string;
-  bobDelay?: number;
-  radiusOffset?: number;
+  isAvatar?: boolean | undefined;
+  avatarBg?: string | undefined;
+  bobDelay?: number | undefined;
+  radiusOffset?: number | undefined;
 }
 
 /*
@@ -64,7 +64,7 @@ const orbitItems: OrbitItem[] = [
 ];
 
 function getPosition(item: OrbitItem): { x: number; y: number } {
-  const o = orbits[item.orbit];
+  const o = orbits[item.orbit] ?? orbits[0]!;
   const rad = (item.angle * Math.PI) / 180;
   const rx = o.rx + (item.radiusOffset || 0);
   const ry = o.ry + (item.radiusOffset || 0);

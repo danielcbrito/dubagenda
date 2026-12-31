@@ -23,16 +23,16 @@ import { parsePlanBenefits } from "@/lib/plan-benefits";
 interface Plan {
   id: string;
   nome: string;
-  descricao: string;
+  descricao: string | null;
   preco_mensal: number;
   beneficios_json: any;
-  prioridade_agendamento: number;
+  prioridade_agendamento: number | null;
 }
 
 interface SubscribePlanSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  userId?: string;
+  userId?: string | undefined;
 }
 
 type LoadingState = "idle" | "loading" | "error" | "success";
@@ -48,13 +48,13 @@ function PlanCard({
   index
 }: { 
   plan: Plan;
-  isPopular?: boolean;
+  isPopular?: boolean | undefined;
   isSelected: boolean;
   onSelect: () => void;
   index: number;
 }) {
   const benefits = parsePlanBenefits(plan.beneficios_json);
-  const PlanIcon = planIcons[index % planIcons.length];
+  const PlanIcon = planIcons[index % planIcons.length] ?? Crown;
 
   return (
     <motion.button
@@ -141,7 +141,7 @@ function PlanDetailSlide({
   onContinue: () => void;
 }) {
   const benefits = parsePlanBenefits(plan.beneficios_json);
-  const PlanIcon = planIcons[index % planIcons.length];
+  const PlanIcon = planIcons[index % planIcons.length] ?? Crown;
   const isFirst = index === 0;
 
   return (
@@ -335,7 +335,7 @@ export function SubscribePlanSheet({ open, onOpenChange, userId }: SubscribePlan
 
   const goToSelect = useCallback(() => {
     setPhase("select");
-    if (plans.length > 0) setSelectedPlanId(plans[0].id);
+    if (plans.length > 0) setSelectedPlanId(plans[0]?.id ?? null);
   }, [plans]);
 
   const handleShowcaseNext = useCallback(() => {
@@ -455,7 +455,7 @@ export function SubscribePlanSheet({ open, onOpenChange, userId }: SubscribePlan
                   className="h-full"
                 >
                   <PlanDetailSlide
-                    plan={plans[showcaseIndex]}
+                    plan={plans[showcaseIndex] ?? plans[0]!}
                     index={showcaseIndex}
                     onContinue={handleShowcaseNext}
                   />

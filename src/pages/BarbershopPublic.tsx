@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { Helmet } from "react-helmet-async";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import {
   Star,
@@ -93,9 +93,9 @@ interface ServiceItem {
   duracao_minutos: number;
   tenant_id: string;
   ativo: boolean;
-  foto_url?: string | null;
-  image_url?: string | null;
-  fotos?: string[] | null;
+  foto_url?: string | null | undefined;
+  image_url?: string | null | undefined;
+  fotos?: string[] | null | undefined;
 }
 
 interface PortfolioItem {
@@ -111,9 +111,9 @@ interface ReviewDisplay {
   rating: number;
   date: string;
   comment: string;
-  foto_url?: string | null;
-  fotos?: string[] | null;
-  servico_id?: string | null;
+  foto_url?: string | null | undefined;
+  fotos?: string[] | null | undefined;
+  servico_id?: string | null | undefined;
 }
 
 function normalizeText(value: string): string {
@@ -298,7 +298,7 @@ function formatGroupedSchedule(
     const openTime = found?.hora_abertura ? found.hora_abertura.substring(0, 5) : '09:00';
     const closeTime = found?.hora_fechamento ? found.hora_fechamento.substring(0, 5) : '20:00';
     const timeStr = isOpen ? `${openTime} – ${closeTime}` : 'Fechado';
-    return { dow, name: dayNames[dow], isOpen, timeStr };
+    return { dow, name: dayNames[dow] ?? "", isOpen, timeStr };
   });
 
   const groups: FormattedScheduleGroup[] = [];
@@ -1417,7 +1417,7 @@ export default function BarbershopPublic() {
                         {/* Se o serviço tiver imagem de capa cadastrada pelo barbeiro, exibe a miniatura */}
                         {directPhotos.length > 0 && (
                           <div
-                            onClick={() => setSelectedLightboxImage(directPhotos[0])}
+                            onClick={() => setSelectedLightboxImage(directPhotos[0] ?? null)}
                             className="w-14 h-14 rounded-xl overflow-hidden relative shrink-0 bg-secondary border border-border/40 cursor-pointer active:scale-95 transition-transform"
                           >
                             <img

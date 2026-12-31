@@ -32,15 +32,15 @@ import { MyPlansSheet } from "./MyPlansSheet";
 import { NotificationsSheet } from "./NotificationsSheet";
 import { AppointmentHistorySheet } from "./AppointmentHistorySheet";
 import { PointsDetailModal } from "./PointsDetailModal";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface ProfileMenuItemProps {
   icon: React.ElementType;
   label: string;
   onClick: () => void;
-  badge?: string;
-  danger?: boolean;
-  comingSoon?: boolean;
+  badge?: string | undefined;
+  danger?: boolean | undefined;
+  comingSoon?: boolean | undefined;
 }
 
 function ProfileMenuItem({ icon: Icon, label, onClick, badge, danger, comingSoon }: ProfileMenuItemProps) {
@@ -78,14 +78,14 @@ function ProfileMenuItem({ icon: Icon, label, onClick, badge, danger, comingSoon
 interface MyProfileSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  userId?: string;
+  userId?: string | undefined;
   profile: any;
   onProfileUpdate: () => void;
-  credits?: number;
-  points?: number;
-  completedAppointments?: number;
-  redemptions?: number;
-  pontosNecessarios?: number;
+  credits?: number | undefined;
+  points?: number | undefined;
+  completedAppointments?: number | undefined;
+  redemptions?: number | undefined;
+  pontosNecessarios?: number | undefined;
 }
 
 export function MyProfileSheet({ 

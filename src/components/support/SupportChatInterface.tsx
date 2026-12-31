@@ -77,7 +77,7 @@ function MessageContent({ content }: { content: string }) {
 
   const beforeBlock = text.slice(0, match.index).trim();
   const afterBlock = text.slice((match.index || 0) + match[0].length).trim();
-  const messageText = match[1].trim();
+  const messageText = (match[1] ?? "").trim();
   const whatsappUrl = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(messageText)}`;
 
   return (
@@ -157,7 +157,7 @@ export function SupportChatInterface() {
             .limit(1);
 
           if (convs && convs.length > 0) {
-            const convId = convs[0].id;
+            const convId = convs[0]!.id;
             setConversationId(convId);
             const { data: msgs } = await supabase
               .from('support_messages')
@@ -169,7 +169,7 @@ export function SupportChatInterface() {
               setMessages(msgs.map(m => ({
                 role: m.role as "user" | "assistant",
                 content: m.content,
-                timestamp: new Date(m.created_at),
+                timestamp: new Date(m.created_at ?? 0),
               })));
             }
           }
@@ -214,8 +214,8 @@ export function SupportChatInterface() {
 
           summaries.push({
             id: conv.id,
-            created_at: conv.created_at,
-            last_message_at: conv.last_message_at || conv.created_at,
+            created_at: conv.created_at ?? "",
+            last_message_at: conv.last_message_at || conv.created_at || "",
             preview: firstMsg?.[0]?.content?.slice(0, 60) || "Conversa sem mensagem",
           });
         }
@@ -241,7 +241,7 @@ export function SupportChatInterface() {
       setMessages(msgs.map(m => ({
         role: m.role as "user" | "assistant",
         content: m.content,
-        timestamp: new Date(m.created_at),
+        timestamp: new Date(m.created_at ?? 0),
       })));
     }
   };

@@ -23,8 +23,8 @@ export interface UnitCardData {
   travelMinutes: number | null;
   travelMode: "walking" | "driving" | null;
   is_sede: boolean;
-  barbers?: BarberSummary[];
-  barbersCount?: number;
+  barbers?: BarberSummary[] | undefined;
+  barbersCount?: number | undefined;
 }
 
 interface DiscoverUnitCardProps {
@@ -32,7 +32,7 @@ interface DiscoverUnitCardProps {
   index: number;
   isSelected: boolean;
   onClick: () => void;
-  searchQuery?: string;
+  searchQuery?: string | undefined;
 }
 
 function formatTravelTime(minutes: number): string {

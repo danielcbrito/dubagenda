@@ -15,10 +15,10 @@ export function isImmersiveRoute(pathname: string): boolean {
     return true;
   }
   const segs = p.split("/").filter(Boolean);
-  if (segs.length === 1 && !RESERVED_SEGMENTS.includes(segs[0])) {
+  if (segs.length === 1 && !RESERVED_SEGMENTS.includes(segs[0] ?? "")) {
     return true;
   }
-  if (segs.length === 2 && !RESERVED_SEGMENTS.includes(segs[0]) && !RESERVED_SEGMENTS.includes(segs[1])) {
+  if (segs.length === 2 && !RESERVED_SEGMENTS.includes(segs[0] ?? "") && !RESERVED_SEGMENTS.includes(segs[1] ?? "")) {
     return true;
   }
   return false;

@@ -16,7 +16,7 @@ import { ptBR } from "date-fns/locale";
 interface AppointmentHistorySheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  userId?: string;
+  userId?: string | undefined;
 }
 
 interface HistoryAppointment {
@@ -24,12 +24,12 @@ interface HistoryAppointment {
   data: string;
   hora: string;
   servico: { nome: string };
-  status: string;
-  preco?: number;
-  cupom_id?: string | null;
-  desconto_aplicado?: number | null;
-  preco_final?: number | null;
-  cupom?: { codigo: string } | null;
+  status: string | null;
+  preco?: number | undefined;
+  cupom_id?: string | null | undefined;
+  desconto_aplicado?: number | null | undefined;
+  preco_final?: number | null | undefined;
+  cupom?: { codigo: string } | null | undefined;
 }
 
 export function AppointmentHistorySheet({ 

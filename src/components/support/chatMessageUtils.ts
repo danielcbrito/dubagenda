@@ -1,7 +1,7 @@
 export interface ChatAttachment {
-  name?: string;
+  name?: string | undefined;
   url: string;
-  mimeType?: string;
+  mimeType?: string | undefined;
 }
 
 const ATTACHMENTS_JSON_REGEX = /\[ATTACHMENTS_JSON\]([\s\S]*?)\[\/ATTACHMENTS_JSON\]/;
@@ -41,13 +41,13 @@ function parseLegacyAttachments(block: string): ChatAttachment[] {
   for (const line of lines) {
     const match = line.match(/^-\s*(.*?):\s*(https?:\/\/\S+)$/i);
     if (match) {
-      parsed.push({ name: match[1].trim(), url: match[2].trim() });
+      parsed.push({ name: (match[1] ?? "").trim(), url: (match[2] ?? "").trim() });
       continue;
     }
 
     const urlMatch = line.match(/(https?:\/\/\S+)/i);
     if (urlMatch) {
-      parsed.push({ url: urlMatch[1].trim() });
+      parsed.push({ url: (urlMatch[1] ?? "").trim() });
     }
   }
 
@@ -71,7 +71,7 @@ export function parseMessageContent(content: string): { text: string; attachment
   const jsonMatch = text.match(ATTACHMENTS_JSON_REGEX);
   if (jsonMatch) {
     try {
-      const decoded = decodeURIComponent(jsonMatch[1]);
+      const decoded = decodeURIComponent(jsonMatch[1] ?? "");
       const parsed = JSON.parse(decoded);
       if (Array.isArray(parsed)) {
         attachments.push(...parsed.map(toAttachment).filter((value): value is ChatAttachment => Boolean(value)));

@@ -13,20 +13,20 @@ interface Appointment {
   hora: string;
   servico: { nome: string };
   status: string;
-  duracao?: number;
-  preco?: number;
-  observacoes?: string;
-  cliente_confirmou?: boolean;
-  barbeiro_confirmou?: boolean;
-  ponto_liberado?: boolean;
-  cancelado_em?: string;
-  visivel_para_usuario?: boolean;
-  remarcacao_solicitada?: boolean;
-  motivo_remarcacao?: string;
-  payment_method?: string | null;
-  tipo_agendamento?: string | null;
-  is_free?: boolean | null;
-  barbeiro?: { apelido: string; tenant?: { nome: string } | null } | null;
+  duracao?: number | undefined;
+  preco?: number | undefined;
+  observacoes?: string | undefined;
+  cliente_confirmou?: boolean | undefined;
+  barbeiro_confirmou?: boolean | undefined;
+  ponto_liberado?: boolean | undefined;
+  cancelado_em?: string | undefined;
+  visivel_para_usuario?: boolean | undefined;
+  remarcacao_solicitada?: boolean | undefined;
+  motivo_remarcacao?: string | undefined;
+  payment_method?: string | null | undefined;
+  tipo_agendamento?: string | null | undefined;
+  is_free?: boolean | null | undefined;
+  barbeiro?: { apelido: string | undefined; tenant?: { nome: string } | null } | null;
   pagamentos?: Array<{
     metodo: string;
     status: string;
@@ -35,11 +35,11 @@ interface Appointment {
 
 interface AppointmentCardPremiumProps {
   appointment: Appointment;
-  onCancel?: () => void;
-  onConfirm?: (id: string) => void;
-  userId?: string;
-  payments?: any[];
-  index?: number;
+  onCancel?: (() => void) | undefined;
+  onConfirm?: ((id: string) => void) | undefined;
+  userId?: string | undefined;
+  payments?: any[] | undefined;
+  index?: number | undefined;
 }
 
 export function AppointmentCardPremium({ 

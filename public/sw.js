@@ -1,52 +1,32 @@
-// Service Worker for DUB Agenda PWA
-const CACHE_NAME = "dubagenda-pwa-v14";
+// Replaces the old Workbox SW so returning users stop receiving cached SPA assets.
+// Cache Storage is origin-scoped; only delete Workbox caches for this scope.
 
-self.addEventListener("install", (event) => {
+function isWorkboxCacheForThisRegistration(name) {
+  const hasWorkboxBucket = /(^|-)precache-v\d+-|(^|-)runtime-|(^|-)googleAnalytics-/.test(name);
+  return hasWorkboxBucket && name.endsWith(self.registration.scope);
+}
+
+self.addEventListener("install", () => {
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      )
-    ).then(() => self.clients.claim())
-  );
-});
-
-// Stale-while-revalidate / network-first for navigation requests
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-
-  // Let browser handle requests normally with network first
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
-  );
-});
-
-// Suporte a cliques em notificações de agendamentos
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  const targetUrl = event.notification.data?.url || "/cliente";
-
-  event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if (client.url && "focus" in client) {
-          if ("navigate" in client && targetUrl) {
-            client.navigate(targetUrl);
-          }
-          return client.focus();
-        }
+    (async () => {
+      // activate fires once: any reject above unregister() would strand the SW
+      // registered forever, so unregister() lives in finally.
+      try {
+        const cacheNames = await caches.keys();
+        const workboxCacheNames = cacheNames.filter(isWorkboxCacheForThisRegistration);
+        await Promise.allSettled(workboxCacheNames.map((name) => caches.delete(name)));
+        await self.clients.claim();
+        const windowClients = await self.clients.matchAll({ type: "window" });
+        await Promise.allSettled(
+          windowClients.map((client) => client.navigate(client.url)),
+        );
+      } finally {
+        await self.registration.unregister();
       }
-      if (clients.openWindow) {
-        return clients.openWindow(targetUrl);
-      }
-    })
+    })(),
   );
 });

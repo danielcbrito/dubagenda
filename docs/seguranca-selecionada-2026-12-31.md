@@ -49,7 +49,7 @@ Fotos de produtos e profissionais, logos, portfólios, avaliações, horários e
 - Testes de autenticação interna Deno: 3 aprovados.
 - Testes das novas regras de segurança e código de cadastro: 7 aprovados.
 - Testes anteriores de regras do aplicativo: 86 aprovados.
-- Chamadas aos serviços publicados: 16 pedidos sem sessão válida recusados com resposta 401.
+- Chamadas aos serviços publicados: 17 pedidos sem sessão válida recusados com resposta 401, incluindo a última versão de verificação de cartão.
 - Chamadas privadas do banco: 7 operações recusaram acesso anônimo.
 - Verificações somente de leitura das permissões e da unicidade do registro de pagamento ficam em `tests/security-database-access.sql`.
 - Nenhum pagamento bancário, mensagem para cliente real, alteração de saldo ou alteração de horário foi realizado para testar.
@@ -61,6 +61,9 @@ Fotos de produtos e profissionais, logos, portfólios, avaliações, horários e
 - É necessário decidir a política para consulta pública de cadastro, uso público do serviço de geocodificação e detalhes de ocupação dos horários.
 - Criação de permissões de dono de barbearia e prova de posse de e-mail exigem rever os fluxos de cadastro, não apenas mudar uma política isolada.
 - Proteção contra senhas vazadas deve ser ligada manualmente no Supabase externo.
-- A compilação do aplicativo continua bloqueada pelo trabalho anterior de migração incompleta: dependência da configuração TanStack e árvore de rotas ausentes, além de incompatibilidades de tipos. Não houve validação visual ou conclusão dessa migração nesta correção de segurança.
+- A prévia foi restaurada ao completar a configuração e preservar as 44 páginas da atualização anterior. Compilação e verificação de tipos passaram; a página inicial e a navegação para login foram verificadas no computador e no celular. As telas autenticadas e pagamentos reais não foram exercitados.
 
 O scanner geral pode levantar outros avisos. Esta solicitação trata somente os avisos selecionados, não uma auditoria de invasão ou uma certificação de segurança.
+## Limites da atualização do aplicativo
+
+Os 41 serviços continuam no Supabase externo, respeitando a arquitetura de regras de negócio em Deno e seus endereços compartilhados. Instalação pela tela inicial é preservada; a transição remove o worker que atendia a versão antiga, sem acrescentar suporte offline. O site público não foi publicado nesta tarefa.

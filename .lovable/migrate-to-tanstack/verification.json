@@ -1,0 +1,16 @@
+{
+  "typecheck": "clean",
+  "build": "passed",
+  "routing": "44 HTTP shells passed; landing and login checked in Chromium on desktop and mobile",
+  "businessTests": 86,
+  "securityAndRoutingTests": 8,
+  "authWrapperCount": 3,
+  "keptDenoServices": 41,
+  "publishedFrontend": false,
+  "untested": [
+    "authenticated screens",
+    "real bank payments",
+    "real owner/customer notifications"
+  ],
+  "securityStatus": "Partial; pending selected findings remain active"
+}

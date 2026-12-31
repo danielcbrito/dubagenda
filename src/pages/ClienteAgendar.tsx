@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { BackArrow } from "@/components/ui/back-arrow";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, ArrowRight, Clock, Check, Tag, CreditCard, Landmark, Loader2, Calendar as CalendarIcon, Shield, Zap, Star, Store, ChevronRight, Crown, Wallet, MapPin, X } from "lucide-react";
@@ -73,14 +73,14 @@ interface Barber {
   id: string;
   apelido: string;
   foto_url: string | null;
-  tenant_id?: string | null;
-  unidade_id?: string | null;
+  tenant_id?: string | null | undefined;
+  unidade_id?: string | null | undefined;
 }
 
 interface Service {
   id: string;
   nome: string;
-  descricao: string;
+  descricao: string | null;
   duracao_minutos: number;
   preco: number;
 }
@@ -91,23 +91,23 @@ interface ActiveSubscription {
   plano_nome: string;
   limite_agendamentos_mes: number;
   agendamentos_usados: number;
-  next_billing_date: string;
-  status: string;
+  next_billing_date: string | null;
+  status: string | null;
   servico_id: string | null;
   servico: Service | null;
   barbeiro_id: string | null;
   barbeiro: Barber | null;
   servicos: Service[]; // Adicionado: lista de serviços permitidos pelo plano
-  plano?: any;
+  plano?: any | undefined;
 }
 
 
 interface AppointmentValidationPayload {
-  valid?: boolean;
-  message?: string;
+  valid?: boolean | undefined;
+  message?: string | undefined;
   data?: {
-    valid?: boolean;
-    message?: string;
+    valid?: boolean | undefined;
+    message?: string | undefined;
   };
 }
 
@@ -173,7 +173,7 @@ const ClienteAgendar = () => {
   const rawDebtDate =
     pendingDebt?.agendamento_data ||
     pendingDebt?.criado_em ||
-    (cancellationDebts.length > 0 ? cancellationDebts[0].debito?.itens?.[0]?.created_at : '');
+    (cancellationDebts.length > 0 ? cancellationDebts[0]?.debito?.itens?.[0]?.created_at : '');
   const debtDate = rawDebtDate ? String(rawDebtDate).slice(0, 10) : '';
   const formattedDebtDate = debtDate
     ? `${debtDate.slice(8, 10)}/${debtDate.slice(5, 7)}/${debtDate.slice(0, 4)}`
@@ -193,7 +193,7 @@ const ClienteAgendar = () => {
   const [activeSubscription, setActiveSubscription] = useState<ActiveSubscription | null>(null);
   const [subscriptionBlocked, setSubscriptionBlocked] = useState(false);
   const [subscriptionLimitReached, setSubscriptionLimitReached] = useState(false);
-  const [availableRedemptions, setAvailableRedemptions] = useState<{ id: string; promocao_id: string }[]>([]);
+  const [availableRedemptions, setAvailableRedemptions] = useState<{ id: string; promocao_id: string | null }[]>([]);
   const [hasActiveRedemptionAppointment, setHasActiveRedemptionAppointment] = useState(false);
   const [useRedemption, setUseRedemption] = useState(false);
   const [referralCredits, setReferralCredits] = useState(0);
@@ -223,7 +223,7 @@ const ClienteAgendar = () => {
     tipo_desconto: "percentual" | "fixo";
     valor_desconto: number;
     valor_descontado: number; // já calculado pelo RPC sobre o valor base atual
-    obrigatorio?: boolean;
+    obrigatorio?: boolean | undefined;
   } | null>(null);
   const [validatingCoupon, setValidatingCoupon] = useState(false);
   const [pendingMandatoryCoupon, setPendingMandatoryCoupon] = useState<{
@@ -561,7 +561,7 @@ const ClienteAgendar = () => {
               setIsPlanFlow(true);
 
               if (subscription.servicos.length === 1 && subscription.barbeiro) {
-                setSelectedServices([subscription.servicos[0]]);
+                setSelectedServices([subscription.servicos[0]!]);
                 setStep(3);
               } else if (subscription.servicos.length > 1 && subscription.barbeiro) {
                 setStep(2);
@@ -877,9 +877,10 @@ const ClienteAgendar = () => {
         : (() => {
           const cycleStart = new Date(`${subscription.next_billing_date}T12:00:00`);
           cycleStart.setMonth(cycleStart.getMonth() - 1);
-          return cycleStart.toISOString().split('T')[0];
+          return cycleStart.toISOString().slice(0, 10);
         })();
       const cycleEndDate = subscription.ciclo_fim || subscription.next_billing_date;
+      if (!cycleEndDate) throw new Error("Assinatura sem data de vencimento");
 
       // Fonte de verdade do consumo: mesma regra do banco/trigger
       const [usageRes, servicoRes, barbeiroRes] = await Promise.all([
@@ -1599,6 +1600,7 @@ const ClienteAgendar = () => {
 
       const bookingTime = normalizeTimeValue(selectedTime);
       const mainService = getCorteService() || selectedServices[0];
+      if (!mainService) throw new Error("Selecione um serviço para agendar");
 
       // Construir observações detalhadas para o webhook/notificação
       let finalObservacoes = selectedServices.length > 1
@@ -1646,7 +1648,7 @@ const ClienteAgendar = () => {
           body: {
             bookingData: { ...bookingData, preco: chargeAmount },
             serviceFee,
-            rescheduleFromId: isRescheduling ? rescheduleAppointmentId : undefined,
+            rescheduleFromId: isRescheduling ? rescheduleAppointmentId ?? undefined : undefined,
             consumeRedemptionOnPaidBooking: canUseRedemption && !useRedemption && availableRedemptions.length > 0,
           },
         });
@@ -1667,7 +1669,7 @@ const ClienteAgendar = () => {
           bookingData,
           tenantId: paymentTenantId,
           serviceIds: selectedServices.map(service => service.id),
-          rescheduleFromId: isRescheduling ? rescheduleAppointmentId : undefined,
+          rescheduleFromId: isRescheduling ? rescheduleAppointmentId ?? undefined : undefined,
           consumeRedemptionOnPaidBooking: canUseRedemption && !useRedemption && availableRedemptions.length > 0,
         });
         const { data, error } = await supabase.functions.invoke(request.functionName, {
@@ -1702,7 +1704,7 @@ const ClienteAgendar = () => {
           },
           metodo: remainderCash > 0 ? 'cash' : 'wallet',
           creditsUsed: 0,
-          rescheduleFromId: isRescheduling ? rescheduleAppointmentId : undefined,
+          rescheduleFromId: isRescheduling ? rescheduleAppointmentId ?? undefined : undefined,
           consumeRedemptionOnPaidBooking: canUseRedemption && !useRedemption && availableRedemptions.length > 0,
         };
 
@@ -1762,7 +1764,7 @@ const ClienteAgendar = () => {
         bookingData: cashBookingData,
         metodo: 'cash',
         creditsUsed: Math.min(availableCredits, totalPrice),
-        rescheduleFromId: isRescheduling ? rescheduleAppointmentId : undefined,
+        rescheduleFromId: isRescheduling ? rescheduleAppointmentId ?? undefined : undefined,
         consumeRedemptionOnPaidBooking: canUseRedemption && !useRedemption && availableRedemptions.length > 0,
       };
 
@@ -1862,6 +1864,7 @@ const ClienteAgendar = () => {
         return qty > 1 ? `${s.nome} x${qty}` : s.nome;
       }).join(", ");
       const mainService = useRedemption ? (getCorteService() || selectedServices[0]) : selectedServices[0];
+      if (!mainService) throw new Error("Selecione um serviço para agendar");
       const dateStr = format(selectedDate!, 'yyyy-MM-dd');
       const bookingTime = normalizeTimeValue(selectedTime);
 
@@ -1935,6 +1938,7 @@ const ClienteAgendar = () => {
         return qty > 1 ? `${s.nome} x${qty}` : s.nome;
       }).join(", ");
       const mainService = getCorteService() || selectedServices[0];
+      if (!mainService) throw new Error("Selecione um serviço para agendar");
       const dateStr = format(selectedDate!, 'yyyy-MM-dd');
       const bookingTime = normalizeTimeValue(selectedTime);
 
@@ -2031,6 +2035,7 @@ const ClienteAgendar = () => {
         return qty > 1 ? `${s.nome} x${qty}` : s.nome;
       }).join(", ");
       const mainService = useRedemption ? (getCorteService() || selectedServices[0]) : selectedServices[0];
+      if (!mainService) throw new Error("Selecione um serviço para agendar");
       const dateStr = format(selectedDate!, 'yyyy-MM-dd');
       const bookingTime = normalizeTimeValue(selectedTime);
 
@@ -2166,6 +2171,7 @@ const ClienteAgendar = () => {
         return qty > 1 ? `${s.nome} x${qty}` : s.nome;
       }).join(", ");
       const mainService = selectedServices[0];
+      if (!mainService) throw new Error("Selecione um serviço para agendar");
       const dateStr = format(selectedDate!, 'yyyy-MM-dd');
       const bookingTime = normalizeTimeValue(selectedTime);
 
@@ -2279,7 +2285,7 @@ const ClienteAgendar = () => {
 
     setConsumingRedemption(true);
     // Usar o mesmo critério do trigger (mais antigo primeiro)
-    const redemptionToUse = availableRedemptions[0];
+    const redemptionToUse = availableRedemptions[0]!;
 
     try {
       const resolvedUserId = userId ?? (await supabase.auth.getUser()).data.user?.id;
@@ -2493,7 +2499,7 @@ const ClienteAgendar = () => {
   /** Calcula o horário de término baseado no horário de início + duração total */
   const getEndTime = () => {
     if (!selectedTime) return "";
-    const [hours, minutes] = selectedTime.split(":").map(Number);
+    const [hours = Number.NaN, minutes = Number.NaN] = selectedTime.split(":").map(Number);
     const totalMinutes = hours * 60 + minutes + getTotalDuration();
     const endHours = Math.floor(totalMinutes / 60) % 24;
     const endMins = totalMinutes % 60;
@@ -2528,7 +2534,7 @@ const ClienteAgendar = () => {
     if (cortes.length === 0) return undefined;
 
     // Escolhe o de maior preço caso haja mais de um "Corte" puro (raro)
-    return cortes.reduce((max, s) => (s.preco > max.preco ? s : max), cortes[0]);
+    return cortes.reduce((max, s) => (s.preco > max.preco ? s : max), cortes[0]!);
   };
 
   // Helper para formatar nomes dos serviços com quantidade
@@ -3031,7 +3037,7 @@ const ClienteAgendar = () => {
               )}
 
               <PremiumCalendar
-                selectedDate={selectedDate}
+                selectedDate={selectedDate ?? null}
                 onSelectDate={(date) => { setSelectedDate(date); syncBookingData(); }}
                 closedDates={closedDates}
                 onMonthChange={loadClosedDates}
@@ -3130,7 +3136,7 @@ const ClienteAgendar = () => {
                       Escolher outra data
                     </button>
                     <NextAvailableDateButton
-                      selectedDate={selectedDate}
+                      selectedDate={selectedDate ?? null}
                       barberId={selectedBarber?.id}
                       serviceDuration={totalDuration}
                       tenantId={availabilityTenantId}

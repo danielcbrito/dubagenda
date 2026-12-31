@@ -64,12 +64,12 @@ export function useBarberPaymentOptions(barberId: string | null, tenantId: strin
         event: 'UPDATE', schema: 'public', table: 'informacoes_empresa',
         filter: `chave=eq.${configKey}`,
       }, ({ new: row }) => {
-        if (disposed || row.tenant_id !== tenantId) return;
+        if (disposed || row["tenant_id"] !== tenantId) return;
         ++revision;
         setState(prev => ({
           ...prev,
           key,
-          options: parseBarberPaymentOptions(row.valor),
+          options: parseBarberPaymentOptions(row["valor"]),
           ready: true,
           error: false,
         }));

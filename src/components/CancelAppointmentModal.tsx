@@ -22,14 +22,14 @@ interface CancelAppointmentModalProps {
   amount: number;
   userId: string;
   onSuccess: () => void;
-  paymentMethod?: string;
-  observacoes?: string;
+  paymentMethod?: string | undefined;
+  observacoes?: string | undefined;
   appointmentMeta?: {
-    servico?: string;
-    data?: string;
-    hora?: string;
-    preco?: number;
-    barbeiro_id?: string;
+    servico?: string | undefined;
+    data?: string | undefined;
+    hora?: string | undefined;
+    preco?: number | undefined;
+    barbeiro_id?: string | undefined;
   };
 }
 
@@ -39,7 +39,7 @@ interface QuoteState {
   id: string;
   fee: number;
   isFree: boolean;
-  horasRestantes?: number;
+  horasRestantes?: number | undefined;
   originalPrice: number;
   isPrepaid: boolean;
   valorPago: number;
@@ -94,7 +94,7 @@ export function CancelAppointmentModal({
           const { data: rpcData, error: rpcError } = await supabase
             .rpc('quote_client_cancellation', { p_appointment: appointmentId, p_user: userId });
 
-          if (!rpcError && rpcData && typeof rpcData === 'object' && !Array.isArray(rpcData) && !rpcData.error) {
+          if (!rpcError && rpcData && typeof rpcData === 'object' && !Array.isArray(rpcData) && !rpcData["error"]) {
             quoteData = rpcData;
           }
         }

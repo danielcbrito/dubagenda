@@ -14,11 +14,11 @@ interface ServiceCardProps {
   service: Service;
   isSelected: boolean;
   quantity: number;
-  effectiveDuration?: number;
+  effectiveDuration?: number | undefined;
   onToggle: () => void;
   onIncrement: () => void;
   onDecrement: () => void;
-  isPlanService?: boolean;
+  isPlanService?: boolean | undefined;
 }
 
 export function ServiceCard({ 

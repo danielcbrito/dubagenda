@@ -19,9 +19,9 @@ interface BarberCardProps {
   barber: Barber;
   isSelected: boolean;
   onSelect: () => void;
-  rating?: BarberRating | null;
-  isPlanBarber?: boolean;
-  showSelectionIndicator?: boolean;
+  rating?: BarberRating | null | undefined;
+  isPlanBarber?: boolean | undefined;
+  showSelectionIndicator?: boolean | undefined;
 }
 
 export function BarberCard({ barber, isSelected, onSelect, rating, isPlanBarber, showSelectionIndicator = true }: BarberCardProps) {

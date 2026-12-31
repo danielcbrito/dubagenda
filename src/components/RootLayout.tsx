@@ -1,11 +1,11 @@
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "@/lib/router-compat";
 import { BottomNavigation } from "@/components/BottomNavigation";
 import { cn } from "@/lib/utils";
 import { isImmersiveRoute } from "@/utils/statusBar";
 import { CancellationDebtGate } from '@/components/CancellationDebtGate';
 
 /** Mobile-first root layout: centered container with fixed bottom nav on client routes. */
-export function RootLayout() {
+export function RootLayout({ children }: { children?: React.ReactNode }) {
   const location = useLocation();
   const path = location.pathname;
   const isClientRoute = path.startsWith("/cliente");
@@ -35,7 +35,7 @@ export function RootLayout() {
       )}
 
       <div className="relative z-10 flex-1 min-h-0 h-full w-full">
-        <Outlet />
+        {children ?? <Outlet />}
       </div>
       {shouldShowNav && <BottomNavigation />}
       {isClientRoute && <CancellationDebtGate />}

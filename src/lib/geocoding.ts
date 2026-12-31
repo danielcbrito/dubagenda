@@ -4,16 +4,16 @@ export interface GeocodeAddressParts {
   neighborhood: string | null;
   city: string | null;
   state: string | null;
-  postalCode?: string | null;
+  postalCode?: string | null | undefined;
 }
 
 export interface GeocodeResult {
   lat: number;
   lng: number;
   exact: boolean;
-  formattedAddress?: string | null;
-  provider?: string | null;
-  score?: number | null;
+  formattedAddress?: string | null | undefined;
+  provider?: string | null | undefined;
+  score?: number | null | undefined;
 }
 
 export const FRONTEND_GEOCODE_CACHE_PREFIX = "unit-geocode-v9:";
@@ -174,7 +174,7 @@ export function pickResolvedCoordinates(
     return stored;
   }
 
-  if (isHighConfidenceGeocodeResult(cached)) {
+  if (cached && isHighConfidenceGeocodeResult(cached)) {
     return { lat: cached.lat, lng: cached.lng };
   }
 
@@ -222,8 +222,8 @@ export async function geocodeAddressFromParts(
   if (!address) return null;
 
   try {
-    const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-    const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    const projectId = import.meta.env["VITE_SUPABASE_PROJECT_ID"];
+    const anonKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
     const url = `https://${projectId}.supabase.co/functions/v1/geocode-address`;
 
     const response = await fetch(url, {

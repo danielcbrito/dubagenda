@@ -19,16 +19,16 @@ import { resolveBarberDayHours } from "@/lib/business-hours";
 export interface TimeSlot {
   time: string;
   available: boolean;
-  blockedReason?: 'occupied' | 'minimum_advance' | 'lunch' | 'lunch_buffer' | 'closed';
+  blockedReason?: 'occupied' | 'minimum_advance' | 'lunch' | 'lunch_buffer' | 'closed' | undefined;
 }
 
 interface OccupiedSlot {
   hora: string;
   duracao: number;
-  status: string;
+  status: string | null;
   source: 'agendamento' | 'pending_booking';
-  fim?: string;
-  fimComDelay?: string;
+  fim?: string | undefined;
+  fimComDelay?: string | undefined;
 }
 
 interface AvailabilityResponse {
@@ -36,21 +36,21 @@ interface AvailabilityResponse {
   date: string;
   slots: TimeSlot[];
   occupiedSlots: OccupiedSlot[];
-  message?: string;
+  message?: string | undefined;
 }
 
 interface AvailabilityResponseEnvelope {
-  success?: boolean;
-  date?: string;
-  slots?: TimeSlot[];
-  occupiedSlots?: OccupiedSlot[];
-  message?: string;
+  success?: boolean | undefined;
+  date?: string | undefined;
+  slots?: TimeSlot[] | undefined;
+  occupiedSlots?: OccupiedSlot[] | undefined;
+  message?: string | undefined;
   data?: {
-    success?: boolean;
-    date?: string;
-    slots?: TimeSlot[];
-    occupiedSlots?: OccupiedSlot[];
-    message?: string;
+    success?: boolean | undefined;
+    date?: string | undefined;
+    slots?: TimeSlot[] | undefined;
+    occupiedSlots?: OccupiedSlot[] | undefined;
+    message?: string | undefined;
   };
 }
 
@@ -89,7 +89,7 @@ function normalizeSlotInterval(value: unknown): number | null {
 
 function timeToMinutes(timeStr: string): number {
   const parts = timeStr.split(':').map(Number);
-  return parts[0] * 60 + parts[1];
+  return (parts[0] ?? Number.NaN) * 60 + (parts[1] ?? Number.NaN);
 }
 
 function minutesToTime(minutes: number): string {
@@ -105,9 +105,9 @@ function slotsAreDifferent(oldSlots: TimeSlot[], newSlots: TimeSlot[]): boolean 
   if (oldSlots.length !== newSlots.length) return true;
   
   for (let i = 0; i < oldSlots.length; i++) {
-    if (oldSlots[i].time !== newSlots[i].time ||
-        oldSlots[i].available !== newSlots[i].available ||
-        oldSlots[i].blockedReason !== newSlots[i].blockedReason) {
+    if (oldSlots[i]?.time !== newSlots[i]?.time ||
+        oldSlots[i]?.available !== newSlots[i]?.available ||
+        oldSlots[i]?.blockedReason !== newSlots[i]?.blockedReason) {
       return true;
     }
   }
@@ -519,7 +519,7 @@ export function useSlotAvailability(
           // Contar quantos slots mudaram
           let changedCount = 0;
           for (let i = 0; i < Math.min(lastSlotsRef.current.length, updatedSlots.length); i++) {
-            if (lastSlotsRef.current[i].available !== updatedSlots[i].available) {
+            if (lastSlotsRef.current[i]?.available !== updatedSlots[i]?.available) {
               changedCount++;
             }
           }
@@ -1043,7 +1043,7 @@ export function useSlotAvailability(
    */
   const verifySlotAvailability = useCallback(async (time: string): Promise<{
     available: boolean;
-    message?: string;
+    message?: string | undefined;
   }> => {
     if (!selectedDate) {
       return { available: false, message: 'Data não selecionada' };

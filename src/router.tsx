@@ -1,10 +1,11 @@
+import { queryClient as browserQueryClient } from "@/lib/queryClient";
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
-  const queryClient = new QueryClient();
+  const queryClient = typeof window === "undefined" ? new QueryClient({ defaultOptions: browserQueryClient.getDefaultOptions() }) : browserQueryClient;
 
   const router = createRouter({
     routeTree,

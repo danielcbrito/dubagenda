@@ -8,7 +8,7 @@
 - [ ] Consulta pública de cadastro, geocodificação e detalhes de ocupação: aguarda escolha de acesso público versus restrito.
 - [ ] Criação de permissões do dono de barbearia, confirmação de e-mail e primeiro corte antes de confirmar dinheiro: decisões de funcionamento aguardam o proprietário.
 - [ ] Ativar proteção contra senhas vazadas no Supabase externo; depende do proprietário.
-- [ ] Compilação e navegação do aplicativo: atualização anterior para TanStack está incompleta, com dependências e rotas ausentes; concluir migração requer retomar esse pedido separado.
+- [x] Restaurar a prévia: dependências completas, 44 páginas preservadas, verificação de tipos e testes aprovados; página inicial e navegação para login verificadas no computador e no celular.
 
 ## Horário reservado e almoço ao gerar PIX (2026-12-22)
 - [x] Reserva PIX do próprio cliente para o mesmo pedido é retomada; falha ao gerar o código libera o horário.

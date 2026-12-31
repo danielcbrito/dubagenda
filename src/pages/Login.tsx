@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useNavigate, useSearchParams, Link } from "@/lib/router-compat";
 import { Loader2, Eye, EyeOff, Mail, Phone, ArrowRight } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";

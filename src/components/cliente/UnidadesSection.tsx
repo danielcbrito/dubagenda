@@ -29,9 +29,9 @@ interface Barbeiro {
 
 interface UnidadesSectionProps {
   tenantId: string | null | undefined;
-  tenantNome?: string;
-  onAgendar?: (unidadeId: string) => void;
-  className?: string;
+  tenantNome?: string | undefined;
+  onAgendar?: ((unidadeId: string) => void) | undefined;
+  className?: string | undefined;
 }
 
 function useUnidades(tenantId: string | null | undefined) {
@@ -86,8 +86,8 @@ function UnidadeDetailSheet({
   unidade: Unidade | null;
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  tenantNome?: string;
-  onAgendar?: (unidadeId: string) => void;
+  tenantNome?: string | undefined;
+  onAgendar?: ((unidadeId: string) => void) | undefined;
 }) {
   const { data: barbeiros = [], isLoading } = useUnidadeBarbeiros(
     open && unidade ? unidade.id : null

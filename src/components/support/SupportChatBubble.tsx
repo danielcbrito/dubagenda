@@ -1,5 +1,5 @@
 import { Headphones } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { motion, AnimatePresence } from "framer-motion";
 
 /** Rotas onde o botão APARECE */

@@ -23,8 +23,8 @@ import { toast } from "sonner";
 interface WalletSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  userId?: string;
-  profile?: { nome?: string | null } | null;
+  userId?: string | undefined;
+  profile?: { nome?: string | null } | null | undefined;
 }
 
 interface PreviewCredit {
@@ -39,7 +39,7 @@ interface PreviewCredit {
 interface PreviewData {
   credits: PreviewCredit[];
   grossAmount: number;
-  feePerCredit?: number;
+  feePerCredit?: number | undefined;
   creditsCount: number;
   totalFee: number;
   netAmount: number;
@@ -481,8 +481,8 @@ function Row({
 }: {
   label: string;
   value: string;
-  small?: boolean;
-  bold?: boolean;
+  small?: boolean | undefined;
+  bold?: boolean | undefined;
 }) {
   return (
     <div className="flex items-center justify-between py-1">

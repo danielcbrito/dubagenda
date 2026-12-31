@@ -2,14 +2,14 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface ClientHeaderProps {
-  profileName?: string;
-  email?: string;
-  userId?: string;
-  realtimeConnected?: boolean;
-  shopName?: string;
+  profileName?: string | undefined;
+  email?: string | undefined;
+  userId?: string | undefined;
+  realtimeConnected?: boolean | undefined;
+  shopName?: string | undefined;
 }
 
 export function ClientHeader({ profileName, shopName }: ClientHeaderProps) {

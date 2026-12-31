@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calendar, ArrowRight, Crown, Store, ChevronRight, Scissors, MapPin, Search, Clock, Star, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
@@ -49,20 +49,20 @@ interface Appointment {
   hora: string;
   servico: { nome: string };
   status: string;
-  duracao?: number;
-  preco?: number;
-  observacoes?: string;
-  cancelado_em?: string;
-  visivel_para_usuario?: boolean;
-  cliente_confirmou?: boolean;
-  barbeiro_confirmou?: boolean;
-  ponto_liberado?: boolean;
-  remarcacao_solicitada?: boolean;
-  motivo_remarcacao?: string;
-  payment_method?: string | null;
-  tipo_agendamento?: string | null;
-  is_free?: boolean | null;
-  barbeiro?: { apelido: string; tenant?: { nome: string } | null } | null;
+  duracao?: number | undefined;
+  preco?: number | undefined;
+  observacoes?: string | undefined;
+  cancelado_em?: string | undefined;
+  visivel_para_usuario?: boolean | undefined;
+  cliente_confirmou?: boolean | undefined;
+  barbeiro_confirmou?: boolean | undefined;
+  ponto_liberado?: boolean | undefined;
+  remarcacao_solicitada?: boolean | undefined;
+  motivo_remarcacao?: string | undefined;
+  payment_method?: string | null | undefined;
+  tipo_agendamento?: string | null | undefined;
+  is_free?: boolean | null | undefined;
+  barbeiro?: { apelido: string | undefined; tenant?: { nome: string } | null } | null;
   pagamentos?: Array<{
     metodo: string;
     status: string;
@@ -99,8 +99,8 @@ const fetchProfileData = async (userId: string) => {
   if (!prof) {
     const { data: authData } = await supabase.auth.getUser();
     const meta = (authData?.user?.user_metadata ?? {}) as Record<string, any>;
-    const nome = (meta.nome || meta.full_name || meta.name || "").trim() || "Cliente";
-    const telefone = (meta.telefone || meta.phone || "").toString().replace(/\D/g, "") || null;
+    const nome = (meta["nome"] || meta["full_name"] || meta["name"] || "").trim() || "Cliente";
+    const telefone = (meta["telefone"] || meta["phone"] || "").toString().replace(/\D/g, "") || null;
 
     const { data: created } = await supabase
       .from("profiles")
@@ -274,9 +274,10 @@ const fetchLoyaltyData = async (userId: string, tenantId: string | null) => {
       cycleStartDate = activeSubData.ciclo_inicio;
       cycleEndDate = activeSubData.ciclo_fim;
     } else {
+      if (!activeSubData.next_billing_date) throw new Error("Assinatura sem data de vencimento");
       const cs = new Date(`${activeSubData.next_billing_date}T12:00:00`);
       cs.setMonth(cs.getMonth() - 1);
-      cycleStartDate = cs.toISOString().split('T')[0];
+      cycleStartDate = cs.toISOString().slice(0, 10);
       cycleEndDate = activeSubData.next_billing_date;
     }
 
@@ -323,9 +324,10 @@ const fetchLoyaltyData = async (userId: string, tenantId: string | null) => {
           rCycleStart = recoveredSub.ciclo_inicio;
           rCycleEnd = recoveredSub.ciclo_fim;
         } else {
+          if (!recoveredSub.next_billing_date) throw new Error("Assinatura sem data de vencimento");
           const cs = new Date(`${recoveredSub.next_billing_date}T12:00:00`);
           cs.setMonth(cs.getMonth() - 1);
-          rCycleStart = cs.toISOString().split('T')[0];
+          rCycleStart = cs.toISOString().slice(0, 10);
           rCycleEnd = recoveredSub.next_billing_date;
         }
         const { data: usageCount, error: usageError } = await supabase.rpc('count_subscription_uses_in_cycle', {
@@ -469,7 +471,7 @@ const Cliente = () => {
     isLoading: shopLoading,
   } = useQuery({
     queryKey: ['cliente', 'shop', tenantId],
-    queryFn: () => fetchShopData(tenantId),
+    queryFn: () => fetchShopData(tenantId ?? ""),
     enabled: !!tenantId,
     staleTime: 30 * 60 * 1000, // 30 min
   });
@@ -567,6 +569,7 @@ const Cliente = () => {
       const timer = setTimeout(() => setRenewalDrawerOpen(true), 600);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [planExhausted, dataLoaded]);
 
   const getTodayLocalDateKey = () => {
@@ -685,7 +688,7 @@ const Cliente = () => {
 
     if (eligibleReviews.length >= REVIEW_INTERVAL) {
       reviewTriggeredRef.current = true;
-      const pick = eligibleReviews[0];
+      const pick = eligibleReviews[0]!;
       setReviewModalData({
         appointmentId: pick.appointmentId,
         barberId: pick.barberId,
@@ -764,7 +767,7 @@ const Cliente = () => {
               // Optimistic local removal
               queryClient.setQueryData(['cliente', 'appointments', userId], (old: any) => {
                 if (!old) return old;
-                return { ...old, appointments: old.appointments.filter((apt: any) => apt.id !== payload.old.id) };
+                return { ...old, appointments: old.appointments.filter((apt: any) => apt["id"] !== payload.old["id"]) };
               });
               invalidateLoyalty();
             } else if (payload.eventType === 'UPDATE') {
@@ -794,7 +797,7 @@ const Cliente = () => {
               // Then refetch for full server data
               invalidateAppointments();
 
-              if (newData.status === 'confirmed' && payload.old.status !== 'confirmed') {
+              if (newData["status"] === 'confirmed' && payload.old["status"] !== 'confirmed') {
                 toast.success("✅ Agendamento confirmado pelo barbeiro!");
                 invalidateLoyalty();
               } else if (newData.status === 'completed') {

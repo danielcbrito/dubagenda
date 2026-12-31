@@ -1,19 +1,19 @@
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { HomeAd } from "@/hooks/useHomeAds";
 
 interface HomeAdRotatorProps {
   /** Card base (fidelidade) — permanece sempre no fluxo, define a altura */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
   ads: HomeAd[];
   /** Tempo do card base visível */
-  baseDurationMs?: number;
+  baseDurationMs?: number | undefined;
   /** Tempo de cada anúncio visível */
-  adDurationMs?: number;
+  adDurationMs?: number | undefined;
   /** Primeira exibição do card base (mais curta, para o cliente já ver o carrossel) */
-  firstBaseDurationMs?: number;
+  firstBaseDurationMs?: number | undefined;
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -86,7 +86,7 @@ export function HomeAdRotator({
   const [loops, setLoops] = useState(0);
   const [paused, setPaused] = useState(false);
   const [isResetting, setIsResetting] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const hasBase = !!children;
 
@@ -216,7 +216,7 @@ export function HomeAdRotator({
               key={`${ads[0].id}-clone`}
               className="w-full shrink-0 h-[104px]"
             >
-              <AdSlide ad={ads[0]} onPress={() => handleAdPress(ads[0])} />
+              <AdSlide ad={ads[0]} onPress={() => ads[0] && handleAdPress(ads[0])} />
             </div>
           ) : null}
         </motion.div>

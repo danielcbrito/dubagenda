@@ -1,10 +1,10 @@
 export interface DayHours {
-  aberto?: boolean | null;
-  hora_abertura?: string | null;
-  hora_fechamento?: string | null;
-  hora_almoco_inicio?: string | null;
-  hora_almoco_fim?: string | null;
-  updated_at?: string | null;
+  aberto?: boolean | null | undefined;
+  hora_abertura?: string | null | undefined;
+  hora_fechamento?: string | null | undefined;
+  hora_almoco_inicio?: string | null | undefined;
+  hora_almoco_fim?: string | null | undefined;
+  updated_at?: string | null | undefined;
   [key: string]: unknown;
 }
 
@@ -20,7 +20,7 @@ export function resolveBarberDayHours<T extends DayHours>(barber: T, unit: DayHo
   const unitHasLunch = Boolean(unit.hora_almoco_inicio && unit.hora_almoco_fim);
   return {
     ...unit,
-    hora_almoco_inicio: unitHasLunch ? unit.hora_almoco_inicio : barber.hora_almoco_inicio ?? null,
-    hora_almoco_fim: unitHasLunch ? unit.hora_almoco_fim : barber.hora_almoco_fim ?? null,
+    hora_almoco_inicio: unitHasLunch ? unit.hora_almoco_inicio ?? null : barber.hora_almoco_inicio ?? null,
+    hora_almoco_fim: unitHasLunch ? unit.hora_almoco_fim ?? null : barber.hora_almoco_fim ?? null,
   };
 }

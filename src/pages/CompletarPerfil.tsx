@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -90,7 +90,7 @@ const CompletarPerfil = () => {
         await supabase.rpc("registrar_indicacao", {
           p_indicado_id: userId!,
           p_codigo: pendingRef,
-          p_session_id: sid,
+          ...(sid ? { p_session_id: sid } : {}),
         });
         sessionStorage.removeItem("pending_referral_code");
         sessionStorage.removeItem("pending_referral_session_id");
