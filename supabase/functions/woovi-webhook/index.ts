@@ -8,7 +8,7 @@ import { verifiedDebtPayment } from '../_shared/cancellation-fee.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { confirmDebtPayment } from '../_shared/debt-payment.ts';
 
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.95.3/cors';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {

@@ -1,9 +1,9 @@
 import { trustedReturnOrigin } from '../_shared/security-policy.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
-import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { createClient } from "npm:@supabase/supabase-js@2.95.3";
 
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.95.3/cors';
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {

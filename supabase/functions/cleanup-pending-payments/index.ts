@@ -1,8 +1,8 @@
 import { requireUser, requireInternal, denyRequest } from '../_shared/request-security.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { createClient } from "npm:@supabase/supabase-js@2.95.3";
 
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.95.3/cors';
 
 const ASAAS_BASE_URL = "https://api.asaas.com/v3";
 

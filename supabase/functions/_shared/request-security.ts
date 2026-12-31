@@ -1,5 +1,5 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { createClient } from 'npm:@supabase/supabase-js@2.95.3';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.95.3/cors';
 import { isInternalCredential, isOwnedRecord } from './security-policy.ts';
 
 export function denyRequest(status = 403, message = 'Não autorizado'): Response {

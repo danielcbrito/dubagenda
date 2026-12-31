@@ -1,7 +1,7 @@
 import { requireInternal } from '../_shared/request-security.ts';
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.95.3/cors';
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {

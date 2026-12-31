@@ -9,7 +9,7 @@ import { requireUser, denyRequest } from '../_shared/request-security.ts';
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.80.0';
 
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.95.3/cors';
 
 const BLOCKING_STATUSES = ['pending', 'confirmed', 'completed'];
 

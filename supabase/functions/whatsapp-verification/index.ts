@@ -6,7 +6,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 // Declaração para evitar erro de tipos; disponível em runtime no ambiente Edge
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.95.3/cors';
 
 /**
  * Formata o número de telefone no padrão WhatsApp: NUMERO@s.whatsapp.net
