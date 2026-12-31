@@ -1,5 +1,5 @@
 import { isOwnedRecord } from '../_shared/security-policy.ts';
-import { denyRequest } from '../_shared/request-security.ts';
+import { denyRequest, securityAdmin, requireUser } from '../_shared/request-security.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2.95.3";
@@ -11,22 +11,20 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  let claimedSession: string | null = null;
   try {
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("Não autorizado");
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser(
-      authHeader.replace("Bearer ", "")
-    );
-    if (authError || !user) throw new Error("Não autorizado");
+    const user = await requireUser(req);
+    if (user instanceof Response) return user;
 
     const { session_id } = await req.json();
-    if (!session_id) throw new Error("session_id é obrigatório");
+    if (typeof session_id !== 'string' || !session_id.startsWith('cs_') || session_id.length > 255) {
+      return denyRequest(400, 'Sessão de pagamento inválida');
+    }
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
       apiVersion: "2025-08-27.basil",
@@ -50,6 +48,23 @@ serve(async (req) => {
       const planId = metadata.plan_id;
       const stripeSubscriptionId = session.subscription as string;
 
+      // A durable unique receipt prevents reuse after cancellation or deletion,
+      // and makes simultaneous calls unable to activate the same checkout twice.
+      const { error: claimError } = await supabase.from('stripe_subscription_receipts').insert({
+        session_id: session.id, user_id: user.id, state: 'processing',
+      });
+      if (claimError) {
+        if (claimError.code !== '23505') throw new Error('Não foi possível conferir este pagamento');
+        const { data: receipt } = await supabase.from('stripe_subscription_receipts')
+          .select('state').eq('session_id', session.id).eq('user_id', user.id).maybeSingle();
+        return new Response(JSON.stringify({
+          success: receipt?.state === 'processed',
+          already_processed: true,
+          message: receipt?.state === 'processed' ? 'Pagamento já processado' : 'Pagamento em processamento',
+        }), { status: receipt?.state === 'processed' ? 200 : 202, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+      claimedSession = session.id;
+
       // Limpar assinaturas suspended antigas
       await supabase
         .from("assinaturas")
@@ -66,6 +81,8 @@ serve(async (req) => {
         .maybeSingle();
 
       if (existing) {
+        await supabase.from('stripe_subscription_receipts').update({ state: 'processed' }).eq('session_id', session.id);
+        claimedSession = null;
         return new Response(
           JSON.stringify({ success: true, message: "Assinatura já ativa", already_active: true }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
@@ -89,6 +106,9 @@ serve(async (req) => {
         console.error("[verify-stripe-session] Error creating subscription:", insertError);
         throw new Error("Erro ao salvar assinatura");
       }
+
+      await supabase.from('stripe_subscription_receipts').update({ state: 'processed' }).eq('session_id', session.id);
+      claimedSession = null;
 
       // Desbloquear usuário se necessário
       await supabase
@@ -230,6 +250,11 @@ serve(async (req) => {
       { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
     );
   } catch (error) {
+    if (claimedSession) {
+      // Retry is allowed only when activation failed; processed receipts persist.
+      await securityAdmin().from('stripe_subscription_receipts').delete()
+        .eq('session_id', claimedSession).eq('state', 'processing');
+    }
     console.error("[verify-stripe-session] Error:", error);
     return new Response(
       JSON.stringify({ error: error instanceof Error ? error.message : "Erro desconhecido" }),

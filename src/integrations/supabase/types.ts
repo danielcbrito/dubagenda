@@ -5526,6 +5526,31 @@ export type Database = {
           },
         ]
       }
+      stripe_subscription_receipts: {
+        Row: {
+          created_at: string
+          session_id: string
+          state: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          session_id: string
+          state?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          session_id?: string
+          state?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       support_conversations: {
         Row: {
           created_at: string | null
