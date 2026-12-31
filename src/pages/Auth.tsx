@@ -668,7 +668,17 @@ const Auth = () => {
         /* ignore — perfil será completado depois se falhar */
       }
 
-      // Registra a indicação imediatamente — não depende de CompletarPerfil.
+      // Login imediato com senha — sem passar por email de confirmação.
+      const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
+        email: validEmail,
+        password: senha,
+      });
+      if (signInErr || !signInData.session) {
+        toast.error("Conta criada. Faça login para continuar.");
+        navigate("/auth?mode=login&email=" + encodeURIComponent(validEmail));
+        return;
+      }
+      // Registra a indicação somente depois do login: o servidor confere o dono.
       try {
         const pendingRef =
           sessionStorage.getItem("pending_referral_code") ||
@@ -691,16 +701,6 @@ const Auth = () => {
         console.warn("Falha ao registrar indicação:", err);
       }
 
-      // Login imediato com senha — sem passar por email de confirmação.
-      const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
-        email: validEmail,
-        password: senha,
-      });
-      if (signInErr || !signInData.session) {
-        toast.error("Conta criada. Faça login para continuar.");
-        navigate("/auth?mode=login&email=" + encodeURIComponent(validEmail));
-        return;
-      }
       toast.success("Conta criada!");
       await checkUserRoleAndRedirect(signInData.user.id);
     } catch (err) {

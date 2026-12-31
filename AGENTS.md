@@ -13,3 +13,5 @@
 - Enforce pending cancellation debts on appointment and booking-hold inserts, including service-role writes; this makes the client overlay non-authoritative and prevents API bypasses.
 - Apply authoritative debt release events by row and tenant before revalidation, invalidating older reads; this unlocks immediately without clearing unrelated debts or allowing stale reads to restore a released block.
 - Keep pre-signup WhatsApp OTP storage server-only with explicit frontend privilege revocation; verification codes must never be readable through browser database access.
+- Use the shared request-security guards for authenticated and internal Edge Function calls; scheduled database callbacks carry purpose-bound one-use tokens because publishable keys do not authenticate a job.
+- Create client cash subscriptions through the scoped database operation, never direct active inserts; this preserves first-visit payment while preventing repeated unconfirmed plan creation.

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { isOwnedRecord, isBoundCheckout, isInternalCredential, trustedReturnOrigin } from '../../supabase/functions/_shared/security-policy';
+import { verifiedDebtPayment } from '../../supabase/functions/_shared/cancellation-fee';
 
 describe('security request rules', () => {
   it('rejects another customer’s record', () => {
@@ -20,5 +21,11 @@ describe('security request rules', () => {
   });
   it('uses the app’s return address, never a caller-selected destination', () => {
     expect(trustedReturnOrigin()).toBe('https://dubagenda.lovable.app');
+  });
+  it('accepts payment only when the provider confirms the exact charge and value', () => {
+    expect(verifiedDebtPayment({ correlationID: 'charge-a', value: 6000, status: 'COMPLETED' }, 'charge-a', 6000)).toBe(true);
+    expect(verifiedDebtPayment({ correlationID: 'charge-a', value: 6000, status: 'ACTIVE' }, 'charge-a', 6000)).toBe(false);
+    expect(verifiedDebtPayment({ correlationID: 'other', value: 6000, status: 'COMPLETED' }, 'charge-a', 6000)).toBe(false);
+    expect(verifiedDebtPayment({ correlationID: 'charge-a', value: 1, status: 'COMPLETED' }, 'charge-a', 6000)).toBe(false);
   });
 });
