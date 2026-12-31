@@ -15,3 +15,4 @@
 - Keep pre-signup WhatsApp OTP storage server-only with explicit frontend privilege revocation; verification codes must never be readable through browser database access.
 - Use the shared request-security guards for authenticated and internal Edge Function calls; scheduled database callbacks carry purpose-bound one-use tokens because publishable keys do not authenticate a job.
 - Create client cash subscriptions through the scoped database operation, never direct active inserts; this preserves first-visit payment while preventing repeated unconfirmed plan creation.
+- Run every support-assistant tool for the authenticated customer only, with fixed purpose-built tools and no free-form table or SQL access; model-suggested identifiers are untrusted input.
