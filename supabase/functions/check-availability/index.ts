@@ -18,6 +18,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.80.0';
 import { z } from 'npm:zod@3.24.2';
+import { requireUser } from '../_shared/request-security.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -240,6 +241,10 @@ Deno.serve(async (req) => {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // A grade de horários é mostrada só para quem entrou na conta.
+    const actor = await requireUser(req);
+    if (actor instanceof Response) return actor;
 
     const parsed = AvailabilityRequestSchema.safeParse(await req.json());
     if (!parsed.success) {
@@ -522,7 +527,7 @@ Deno.serve(async (req) => {
       const endMinutes = startMinutes + apt.duracao;
       const endWithDelayMinutes = endMinutes + DELAY_MINUTES;
       const info: OccupiedSlotInfo = {
-        hora: apt.hora, duracao: apt.duracao, status: apt.status, source: 'agendamento',
+        hora: apt.hora, duracao: apt.duracao, status: 'occupied', source: 'agendamento',
         fim: minutesToTime(endMinutes), fimComDelay: minutesToTime(endWithDelayMinutes)
       };
       occupiedSlots.push(info);
@@ -534,7 +539,7 @@ Deno.serve(async (req) => {
       const endMinutes = startMinutes + pb.duracao;
       const endWithDelayMinutes = endMinutes + DELAY_MINUTES;
       const info: OccupiedSlotInfo = {
-        hora: pb.hora, duracao: pb.duracao, status: 'pending_booking', source: 'pending_booking',
+        hora: pb.hora, duracao: pb.duracao, status: 'occupied', source: 'agendamento',
         fim: minutesToTime(endMinutes), fimComDelay: minutesToTime(endWithDelayMinutes)
       };
       occupiedSlots.push(info);

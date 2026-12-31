@@ -54,14 +54,42 @@ Fotos de produtos e profissionais, logos, portfólios, avaliações, horários e
 - Verificações somente de leitura das permissões e da unicidade do registro de pagamento ficam em `tests/security-database-access.sql`.
 - Nenhum pagamento bancário, mensagem para cliente real, alteração de saldo ou alteração de horário foi realizado para testar.
 
+## Segunda rodada (mesmo dia)
+
+### Camada do usuário
+- O suporte automático responde apenas a quem entrou na conta. Visitante recebe a mensagem com o botão do WhatsApp, sem uso do assistente e sem gravar conversa.
+- A grade de horários é carregada somente com login.
+
+### Camada dos serviços (Supabase Edge Functions)
+- `ai-support-chat`: removidas as ferramentas `consultar_tabela`, `atualizar_dados`, `executar_sql` e `listar_estrutura_banco` (sem uso nos últimos 90 dias). As ferramentas restantes ignoram o cliente sugerido pelo assistente e usam sempre o cliente autenticado; agendamento precisa ser do próprio cliente; a conversa precisa pertencer ao cliente. O ponto de fidelidade só é corrigido quando o profissional já concluiu o atendimento.
+- `efi-create-pix-charge` e `efi-webhook`: removidos deste projeto. Não estavam publicados (resposta 404) e não havia credenciais nem cobranças Efí. O painel do barbeiro mantém a sua própria versão.
+- `woovi-create-charge`: substituído pela regra do painel — cobra apenas agendamento do próprio cliente, pelo preço salvo. Não foi publicado a partir deste projeto.
+- `create-subscription-pix`: recusa profissional inativo ou de outra barbearia.
+- `check-availability`: exige login; devolve horário e duração ocupados sem a situação do agendamento.
+- `atomic-booking`: em conflito devolve somente o próximo horário livre.
+- `geocode-address`: usa o serviço pago apenas quando rua e número pertencem a uma barbearia cadastrada.
+- `whatsapp-verification`: cadastro recusa e-mail da lista de manutenção.
+
+### Camada do banco
+- Regras de leitura de `barber_home_snapshot`, `creditos`, `pontos` e de inclusão em `pagamentos_plano_barbearia` passaram a exigir vínculo com a própria barbearia.
+- `admin_invalidar_indicacao` e `get_plan_usage_for_barber_view` conferem a barbearia do solicitante.
+
+### Caminhos de erro
+- Sem login: horários, reserva e cobrança de plano respondem 401; suporte responde com o encaminhamento ao WhatsApp.
+- Profissional de outra barbearia na cobrança de plano: 403.
+- Endereço não cadastrado: resposta pelos serviços gratuitos de localização.
+
+### Verificações desta rodada
+- 11 testes de regras de segurança e 86 testes do aplicativo aprovados; compilação aprovada.
+- Chamadas sem login aos serviços publicados: suporte (encaminhamento, sem assistente), horários 401, cobrança de plano 401, reserva 401; localização de endereço comum respondeu pelo serviço gratuito.
+- Não exercitado: conversa do suporte e grade de horários com cliente logado, cobrança real de plano, cadastro por WhatsApp.
+
 ## Pendências que não foram ocultadas
 
-- Ferramentas do suporte público ainda permitem consultas e alterações amplas. É necessário aprovar a substituição por operações limitadas e leitura somente dos próprios dados; não fazer uma mudança silenciosa que retire o atendimento público.
-- Integrações Efí e fluxos legados de PIX compartilhados com o aplicativo do barbeiro exigem confirmar credenciais e o fluxo correto antes da mudança.
-- É necessário decidir a política para consulta pública de cadastro, uso público do serviço de geocodificação e detalhes de ocupação dos horários.
-- Criação de permissões de dono de barbearia e prova de posse de e-mail exigem rever os fluxos de cadastro, não apenas mudar uma política isolada.
+- Dono de barbearia recém-cadastrado ainda consegue ler a configuração geral de avisos e manutenção (`webhook_config`) e alterar o horário padrão antigo (`configuracoes_horario`). As duas tabelas são usadas pelo painel do barbeiro; limitar exige decisão do proprietário. A tabela de taxas continua legível para donos de barbearia por ser informação do próprio painel.
+- Primeiro corte do plano antes de confirmar o dinheiro: regra do proprietário, mantida.
+- Consulta de cadastro existente continua pública: é necessária antes de criar a conta.
 - Proteção contra senhas vazadas deve ser ligada manualmente no Supabase externo.
-- A prévia foi restaurada ao completar a configuração e preservar as 44 páginas da atualização anterior. Compilação e verificação de tipos passaram; a página inicial e a navegação para login foram verificadas no computador e no celular. As telas autenticadas e pagamentos reais não foram exercitados.
 
 O scanner geral pode levantar outros avisos. Esta solicitação trata somente os avisos selecionados, não uma auditoria de invasão ou uma certificação de segurança.
 ## Limites da atualização do aplicativo

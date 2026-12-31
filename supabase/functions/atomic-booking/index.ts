@@ -270,12 +270,8 @@ Deno.serve(async (req) => {
           JSON.stringify({
             success: false,
             message: 'TIME_SLOT_UNAVAILABLE',
-            conflictDetails: { 
-              existingTime: occupied.hora, 
-              existingDuration: occupied.duracao, 
-              existingStatus: occupied.status,
-              nextAvailable: nextFreeTime
-            }
+            // Só o próximo horário livre: nada sobre o agendamento de outra pessoa.
+            conflictDetails: { nextAvailable: nextFreeTime }
           }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 409 }
         );

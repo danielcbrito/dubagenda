@@ -1,3 +1,5 @@
+import { createClient } from "npm:@supabase/supabase-js@2.95.3";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -437,21 +439,48 @@ async function fetchNominatimResults(address: string) {
   return Array.isArray(payload) ? (payload as NominatimResult[]) : [];
 }
 
+const normalizeAddressPart = (value: unknown) =>
+  String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** The paid provider is used only for the street and number of a registered barbershop. */
+async function isRegisteredShopAddress(input: GeocodeInput): Promise<boolean> {
+  const street = normalizeAddressPart(input.components?.rua);
+  const number = String(input.components?.numero ?? "").replace(/\D/g, "");
+  if (!street || !number) return false;
+  try {
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const [units, shops] = await Promise.all([
+      admin.from("tenant_unidades").select("rua, numero").not("rua", "is", null).not("numero", "is", null).limit(1000),
+      admin.from("tenants").select("rua, numero").not("rua", "is", null).not("numero", "is", null).limit(1000),
+    ]);
+    return [...(units.data ?? []), ...(shops.data ?? [])].some((row: { rua: string | null; numero: string | null }) =>
+      normalizeAddressPart(row.rua) === street && String(row.numero ?? "").replace(/\D/g, "") === number);
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    const GOOGLE_MAPS_API_KEY = Deno.env.get("GOOGLE_MAPS_API_KEY");
     const input = (await req.json()) as GeocodeInput;
 
-    if (!input.address || typeof input.address !== "string") {
+    if (!input.address || typeof input.address !== "string" || input.address.length > 300) {
       return new Response(
         JSON.stringify({ error: "address is required" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
+
+    // Other addresses still resolve through the free providers below.
+    const GOOGLE_MAPS_API_KEY = await isRegisteredShopAddress(input)
+      ? Deno.env.get("GOOGLE_MAPS_API_KEY")
+      : undefined;
 
     const candidates = buildAddressCandidates(input);
     const googleComponents = buildGoogleComponents(input);

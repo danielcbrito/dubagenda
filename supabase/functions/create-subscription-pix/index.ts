@@ -3,6 +3,7 @@
 // Requer que o barbeiro possua woovi_pix_key cadastrada; caso contrário, retorna erro.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { isSameShop } from "../_shared/security-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -48,19 +49,20 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const { planoId, barbeiroId } = body ?? {};
-    if (!planoId) throw new Error("planoId é obrigatório");
-    if (!barbeiroId) throw new Error("barbeiroId é obrigatório");
+    const isUuid = (value: unknown) => typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
+    if (!isUuid(planoId)) throw new Error("planoId é obrigatório");
+    if (!isUuid(barbeiroId)) throw new Error("barbeiroId é obrigatório");
 
     const admin = createClient(supabaseUrl, serviceKey);
 
     // 1. Buscar barbeiro + chave Woovi
     const { data: barber, error: barberErr } = await admin
       .from("barbeiros")
-      .select("id, apelido, woovi_pix_key")
+      .select("id, apelido, woovi_pix_key, tenant_id, ativo, deleted_at")
       .eq("id", barbeiroId)
       .maybeSingle();
 
-    if (barberErr || !barber?.woovi_pix_key) {
+    if (barberErr || !barber?.woovi_pix_key || barber.ativo !== true || barber.deleted_at) {
       return new Response(
         JSON.stringify({ error: "Este profissional não aceita PIX no momento. Pague na barbearia." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
@@ -70,10 +72,18 @@ Deno.serve(async (req) => {
     // 2. Buscar plano (inativo é permitido para quem já é assinante dele — renovação)
     const { data: plano, error: planoError } = await admin
       .from("planos")
-      .select("id, nome, preco_mensal, ativo")
+      .select("id, nome, preco_mensal, ativo, tenant_id")
       .eq("id", planoId)
       .maybeSingle();
     if (planoError || !plano) throw new Error("Plano não encontrado");
+
+    // A cobrança só pode ir para um profissional da mesma barbearia do plano escolhido.
+    if (!isSameShop(plano.tenant_id, barber.tenant_id)) {
+      return new Response(
+        JSON.stringify({ error: "Este profissional não atende o plano escolhido." }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     const { data: ownSubs } = await admin
       .from("assinaturas")

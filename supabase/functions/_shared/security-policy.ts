@@ -7,6 +7,11 @@ export function isBoundCheckout(actorId: string, checkoutOwner: unknown, recordO
   return isOwnedRecord(actorId, checkoutOwner) && isOwnedRecord(actorId, recordOwner);
 }
 
+/** A plan may only be charged to a professional of the shop that sells it. */
+export function isSameShop(planShopId: unknown, barberShopId: unknown): boolean {
+  return typeof planShopId === 'string' && planShopId.length > 0 && planShopId === barberShopId;
+}
+
 export function isInternalCredential(provided: string | null, expected: string | undefined): boolean {
   return !!expected && !!provided && provided === expected;
 }

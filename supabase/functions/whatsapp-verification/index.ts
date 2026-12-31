@@ -263,6 +263,12 @@ Deno.serve(async (req) => {
       const ageMin = (Date.now() - new Date(row.verified_at as string).getTime()) / 60000;
       if (ageMin > 30) return jsonResponse({ success: false, error: "Verificação expirada. Refaça o OTP." }, 400);
 
+      // E-mails liberados na manutenção pertencem à equipe: não podem ser assumidos só com o código do WhatsApp.
+      const { data: reservedEmail } = await supabase.rpc("is_email_allowed_maintenance", { p_email: email });
+      if (reservedEmail === true) {
+        return jsonResponse({ success: false, error: "Este e-mail não pode ser usado neste cadastro." }, 400);
+      }
+
       // Cria usuário JÁ com email confirmado — impede envio de email pelo GoTrue.
       const { data: created, error: createErr } = await supabase.auth.admin.createUser({
         email,

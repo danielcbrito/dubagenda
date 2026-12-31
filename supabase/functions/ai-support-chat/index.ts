@@ -2,7 +2,6 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.80.0";
-import postgres from "https://deno.land/x/postgresjs@v3.4.4/mod.js";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -23,7 +22,7 @@ const APP_KNOWLEDGE = `
 - IA: Lovable AI Gateway (Gemini)
 - Notificações: WhatsApp via webhook + Evolution API
 
-## TABELAS PRINCIPAIS (você tem acesso TOTAL)
+## TABELAS PRINCIPAIS (referência; você só consulta os dados do próprio cliente pelas ferramentas disponíveis)
 - profiles: dados do usuário (nome, telefone, cpf, avatar_url, blocked, etc.)
 - agendamentos: todos os agendamentos (data, hora, status, barbeiro_id, servico_id, preco, etc.)
 - pagamentos: registros de pagamento (valor, status, metodo, gateway_payment_id, agendamento_id, assinatura_id)
@@ -121,7 +120,7 @@ const APP_KNOWLEDGE = `
 `;
 
 // ========================================
-// FERRAMENTAS DA IA — ACESSO TOTAL
+// FERRAMENTAS DA IA — SOMENTE DADOS DO PRÓPRIO CLIENTE
 // ========================================
 
 const AVAILABLE_TOOLS = [
@@ -136,45 +135,6 @@ const AVAILABLE_TOOLS = [
           user_id: { type: "string", description: "ID do usuário (UUID)" }
         },
         required: ["user_id"]
-      }
-    }
-  },
-  {
-    type: "function",
-    function: {
-      name: "consultar_tabela",
-      description: "Consulta QUALQUER tabela do banco de dados. Use para investigar problemas, verificar dados, entender o estado do sistema. Tabelas disponíveis: profiles, agendamentos, pagamentos, pending_bookings, pontos, resgates, creditos, assinaturas, planos, plano_agendamentos_usos, barbeiros, servicos, configuracoes_horario, configuracoes_horario_barbeiro, horarios_excepcionais, horarios_excepcionais_barbeiro, support_tickets, webhook_logs, logs_agendamentos, wallet_balances, wallet_transactions, system_logs, webhook_config, promocoes, anuncios_app, barbeiro_avaliacoes, comissoes, depositos, financial_entries.",
-      parameters: {
-        type: "object",
-        properties: {
-          tabela: { type: "string", description: "Nome da tabela" },
-          filtros: {
-            type: "object",
-            description: "Filtros como pares chave:valor (ex: {\"user_id\": \"xxx\", \"status\": \"active\"})"
-          },
-          select: { type: "string", description: "Colunas a retornar (ex: 'id, nome, status'). Padrão: '*'" },
-          order_by: { type: "string", description: "Coluna para ordenação (ex: 'created_at')" },
-          order_asc: { type: "boolean", description: "true=ascendente, false=descendente. Padrão: false" },
-          limite: { type: "number", description: "Máximo de registros. Padrão: 10" }
-        },
-        required: ["tabela"]
-      }
-    }
-  },
-  {
-    type: "function",
-    function: {
-      name: "atualizar_dados",
-      description: "Atualiza dados em QUALQUER tabela para corrigir problemas. Use com responsabilidade. Registra tudo no log de ações. Tabelas permitidas: agendamentos, pagamentos, pontos, resgates, profiles, assinaturas, pending_bookings, plano_agendamentos_usos, creditos.",
-      parameters: {
-        type: "object",
-        properties: {
-          tabela: { type: "string", description: "Nome da tabela" },
-          filtros: { type: "object", description: "Filtros para localizar o registro (ex: {\"id\": \"xxx\"})" },
-          dados: { type: "object", description: "Dados a atualizar (ex: {\"status\": \"completed\", \"ponto_liberado\": true})" },
-          motivo: { type: "string", description: "Motivo da alteração (obrigatório para auditoria)" }
-        },
-        required: ["tabela", "filtros", "dados", "motivo"]
       }
     }
   },
@@ -303,60 +263,7 @@ const AVAILABLE_TOOLS = [
         required: ["user_email"]
       }
     }
-  },
-  {
-    type: "function",
-    function: {
-      name: "executar_sql",
-      description: "Executa SQL DIRETO no banco de dados PostgreSQL. Pode fazer SELECT, UPDATE, INSERT, DELETE, CREATE TABLE, ALTER TABLE, CREATE FUNCTION, DROP, etc. Acesso TOTAL ao banco. Use para investigações avançadas, correções complexas, criação de índices, etc. SEMPRE registre o motivo. Para queries destrutivas (DELETE, DROP, ALTER), tenha certeza absoluta.",
-      parameters: {
-        type: "object",
-        properties: {
-          sql: { type: "string", description: "Query SQL a executar (ex: SELECT * FROM profiles WHERE blocked = true)" },
-          motivo: { type: "string", description: "Motivo da execução (obrigatório para auditoria)" }
-        },
-        required: ["sql", "motivo"]
-      }
-    }
-  },
-  {
-    type: "function",
-    function: {
-      name: "listar_estrutura_banco",
-      description: "Lista TODAS as tabelas do banco de dados com suas colunas, tipos e constraints. Use para entender a estrutura antes de executar SQL complexo.",
-      parameters: {
-        type: "object",
-        properties: {
-          tabela: { type: "string", description: "Nome de uma tabela específica para ver detalhes (opcional). Se vazio, lista todas as tabelas." }
-        },
-        required: []
-      }
-    }
   }
-];
-
-// ========================================
-// TABELAS PERMITIDAS PARA ESCRITA
-// ========================================
-
-const WRITABLE_TABLES = [
-  'agendamentos', 'pagamentos', 'pontos', 'resgates',
-  'profiles', 'assinaturas', 'pending_bookings',
-  'plano_agendamentos_usos', 'creditos'
-];
-
-const READABLE_TABLES = [
-  'profiles', 'agendamentos', 'pagamentos', 'pending_bookings',
-  'pontos', 'resgates', 'creditos', 'assinaturas', 'planos',
-  'plano_agendamentos_usos', 'barbeiros', 'servicos',
-  'configuracoes_horario', 'configuracoes_horario_barbeiro',
-  'horarios_excepcionais', 'horarios_excepcionais_barbeiro',
-  'support_tickets', 'webhook_logs', 'logs_agendamentos',
-  'wallet_balances', 'wallet_transactions', 'system_logs',
-  'webhook_config', 'promocoes', 'anuncios_app',
-  'barbeiro_avaliacoes', 'comissoes', 'depositos',
-  'financial_entries', 'categorias', 'discount_coupons',
-  'discount_coupon_redemptions'
 ];
 
 // ========================================
@@ -388,8 +295,17 @@ async function retryWithBackoff<T>(fn: () => Promise<T>, maxRetries = 3, initial
 // IMPLEMENTAÇÃO DAS FUNÇÕES
 // ========================================
 
-async function executeFunction(functionName: string, args: any, supabase: any, conversationId: string) {
-  console.log(`🔧 Executando: ${functionName}`, JSON.stringify(args).slice(0, 500));
+const ALLOWED_TOOLS = new Set(AVAILABLE_TOOLS.map((tool) => tool.function.name));
+
+interface SupportActor { id: string; email?: string | null }
+
+/** Every tool runs for the signed-in customer only; ids suggested by the model are never trusted. */
+async function executeFunction(functionName: string, rawArgs: any, supabase: any, conversationId: string, actor: SupportActor) {
+  if (!ALLOWED_TOOLS.has(functionName)) {
+    return JSON.stringify({ erro: 'Ferramenta indisponível' });
+  }
+  const args = { ...(rawArgs && typeof rawArgs === 'object' ? rawArgs : {}), user_id: actor.id };
+  console.log(`🔧 Executando: ${functionName}`);
 
   const actionLog: any = {
     conversation_id: conversationId,
@@ -510,114 +426,6 @@ async function executeFunction(functionName: string, args: any, supabase: any, c
       }
 
       // ========================================
-      // CONSULTAR QUALQUER TABELA
-      // ========================================
-      case "consultar_tabela": {
-        const { tabela, filtros, select, order_by, order_asc, limite } = args;
-
-        if (!READABLE_TABLES.includes(tabela)) {
-          result = { erro: `Tabela '${tabela}' não está disponível para consulta. Tabelas disponíveis: ${READABLE_TABLES.join(', ')}` };
-          break;
-        }
-
-        let query = supabase.from(tabela).select(select || '*');
-
-        if (filtros && typeof filtros === 'object') {
-          for (const [key, value] of Object.entries(filtros)) {
-            if (value === null) {
-              query = query.is(key, null);
-            } else if (typeof value === 'boolean') {
-              query = query.eq(key, value);
-            } else {
-              query = query.eq(key, value);
-            }
-          }
-        }
-
-        if (order_by) {
-          query = query.order(order_by, { ascending: order_asc ?? false });
-        }
-
-        query = query.limit(limite || 10);
-
-        const { data, error } = await query;
-        if (error) {
-          result = { erro: error.message };
-        } else {
-          result = { tabela, total_registros: data?.length || 0, dados: data };
-        }
-        break;
-      }
-
-      // ========================================
-      // ATUALIZAR DADOS (COM AUDITORIA)
-      // ========================================
-      case "atualizar_dados": {
-        const { tabela, filtros, dados, motivo } = args;
-
-        if (!WRITABLE_TABLES.includes(tabela)) {
-          result = { erro: `Tabela '${tabela}' não é editável pela IA. Tabelas editáveis: ${WRITABLE_TABLES.join(', ')}` };
-          break;
-        }
-
-        if (!motivo) {
-          result = { erro: 'Motivo é obrigatório para alterações' };
-          break;
-        }
-
-        // Buscar estado anterior
-        let beforeQuery = supabase.from(tabela).select('*');
-        for (const [key, value] of Object.entries(filtros)) {
-          beforeQuery = beforeQuery.eq(key, value);
-        }
-        const { data: beforeData } = await beforeQuery;
-
-        if (!beforeData || beforeData.length === 0) {
-          result = { erro: 'Registro não encontrado com os filtros fornecidos' };
-          break;
-        }
-
-        // Executar update
-        let updateQuery = supabase.from(tabela).update(dados);
-        for (const [key, value] of Object.entries(filtros)) {
-          updateQuery = updateQuery.eq(key, value);
-        }
-        const { error: updateError, data: afterData } = await updateQuery.select();
-
-        if (updateError) {
-          result = { erro: updateError.message };
-          break;
-        }
-
-        // Log de auditoria
-        actionLog.before_state = beforeData[0];
-        actionLog.after_state = afterData?.[0] || dados;
-
-        await supabase.from('ai_actions_log').insert({
-          conversation_id: conversationId,
-          user_id: args.user_id || beforeData[0]?.user_id || null,
-          action_type: 'data_update',
-          action_name: `update_${tabela}`,
-          parameters: { tabela, filtros, dados, motivo },
-          before_state: beforeData[0],
-          after_state: afterData?.[0] || dados,
-          success: true,
-          auto_approved: true,
-          created_at: new Date().toISOString()
-        });
-
-        result = {
-          sucesso: true,
-          tabela,
-          registros_afetados: afterData?.length || 1,
-          motivo,
-          antes: beforeData[0],
-          depois: afterData?.[0] || dados
-        };
-        break;
-      }
-
-      // ========================================
       // VERIFICAR PROBLEMA GLOBAL
       // ========================================
       case "verificar_problema_global": {
@@ -650,7 +458,6 @@ async function executeFunction(functionName: string, args: any, supabase: any, c
               agendamentos_recentes_2h: recentBookings?.length || 0,
               usuarios_distintos: uniqueUsers.size,
               erros_recentes: recentErrors?.length || 0,
-              detalhes_erros: recentErrors?.slice(0, 5),
               sistema_funcionando: (recentBookings?.length || 0) > 0 && (recentErrors?.length || 0) === 0,
               diagnostico: (recentBookings?.length || 0) === 0 && (recentErrors?.length || 0) > 0
                 ? 'POSSÍVEL PROBLEMA GLOBAL — sem agendamentos recentes e erros detectados'
@@ -686,7 +493,6 @@ async function executeFunction(functionName: string, args: any, supabase: any, c
               data: targetDate,
               dia_semana: ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][dayOfWeek],
               agendamentos_no_dia: dayAppointments?.length || 0,
-              horarios_ocupados: dayAppointments?.map((a: any) => `${a.hora} (${a.status})`),
               configuracoes: configs,
               excecoes: exceptions,
               barbeiros_fechados: configs?.filter((c: any) => !c.aberto).length || 0
@@ -776,7 +582,7 @@ async function executeFunction(functionName: string, args: any, supabase: any, c
           supabase.from('logs_agendamentos').select('*').eq('agendamento_id', agendamento_id).order('timestamp', { ascending: false }).limit(10)
         ]);
 
-        if (!appointment) {
+        if (!appointment || appointment.user_id !== actor.id) {
           result = { erro: 'Agendamento não encontrado' };
           break;
         }
@@ -882,13 +688,15 @@ async function executeFunction(functionName: string, args: any, supabase: any, c
         if (!appointment) { result = { sucesso: false, erro: 'Agendamento não encontrado' }; break; }
         if (appointment.ponto_liberado) { result = { sucesso: false, erro: 'Ponto já foi creditado' }; break; }
         if (appointment.is_free) { result = { sucesso: false, erro: 'Cortes grátis não geram pontos' }; break; }
+        // O cliente não confirma o próprio atendimento: só vale o que o profissional já concluiu.
+        if (appointment.status !== 'completed' || appointment.barbeiro_confirmou !== true) {
+          result = { sucesso: false, erro: 'O atendimento ainda não foi concluído pelo profissional. Encaminhe para o suporte humano.' };
+          break;
+        }
 
-        // Atualizar agendamento
-        await supabase.from('agendamentos').update({
-          ponto_liberado: true,
-          barbeiro_confirmou: true,
-          status: 'completed'
-        }).eq('id', agendamento_id);
+        const { data: marked } = await supabase.from('agendamentos').update({ ponto_liberado: true })
+          .eq('id', agendamento_id).eq('user_id', user_id).eq('ponto_liberado', false).select('id');
+        if (!marked?.length) { result = { sucesso: false, erro: 'Ponto já foi creditado' }; break; }
 
         // Atualizar pontos
         const { data: currentPoints } = await supabase.from('pontos').select('pontos').eq('user_id', user_id).single();
@@ -947,8 +755,8 @@ async function executeFunction(functionName: string, args: any, supabase: any, c
       // REENVIAR EMAIL
       // ========================================
       case "reenviar_email_confirmacao": {
-        const { user_email } = args;
-        const { error } = await supabase.functions.invoke('send-confirmation-email', { body: { email: user_email } });
+        if (!actor.email) { result = { sucesso: false, erro: 'Email não disponível' }; break; }
+        const { error } = await supabase.functions.invoke('send-confirmation-email', { body: { email: actor.email } });
         result = error ? { sucesso: false, erro: error.message } : { sucesso: true, mensagem: 'Email reenviado' };
         break;
       }
@@ -991,154 +799,6 @@ async function executeFunction(functionName: string, args: any, supabase: any, c
           }).catch(() => {});
 
           result = { sucesso: true, pending: true, protocolo: pendingId, mensagem: `Registrei seu caso (${pendingId}) — suporte foi notificado` };
-        }
-        break;
-      }
-
-      // ========================================
-      // EXECUTAR SQL DIRETO
-      // ========================================
-      case "executar_sql": {
-        const { sql, motivo } = args;
-
-        if (!motivo) {
-          result = { erro: 'Motivo é obrigatório para executar SQL' };
-          break;
-        }
-
-        // Bloquear operações ultra-destrutivas
-        const sqlUpper = sql.toUpperCase().trim();
-        const blocked = ['DROP DATABASE', 'DROP SCHEMA', 'TRUNCATE ALL', 'DELETE FROM auth.', 'DROP TABLE auth.', 'ALTER TABLE auth.'];
-        if (blocked.some(b => sqlUpper.includes(b))) {
-          result = { erro: 'Operação bloqueada por segurança. Tabelas do schema auth e operações destrutivas globais não são permitidas.' };
-          break;
-        }
-
-        const dbUrl = Deno.env.get('SUPABASE_DB_URL');
-        if (!dbUrl) {
-          result = { erro: 'SUPABASE_DB_URL não configurado' };
-          break;
-        }
-
-        let sqlConn;
-        try {
-          sqlConn = postgres(dbUrl, { max: 1, idle_timeout: 5 });
-          const rows = await sqlConn.unsafe(sql);
-
-          // Log de auditoria
-          await supabase.from('ai_actions_log').insert({
-            conversation_id: conversationId,
-            user_id: args.user_id || null,
-            action_type: 'raw_sql',
-            action_name: 'executar_sql',
-            parameters: { sql: sql.slice(0, 1000), motivo },
-            result: { rows_count: rows?.length || 0, sample: JSON.stringify(rows?.slice?.(0, 5) || rows).slice(0, 2000) },
-            success: true,
-            auto_approved: true,
-            created_at: new Date().toISOString()
-          });
-
-          const isSelect = sqlUpper.startsWith('SELECT') || sqlUpper.startsWith('WITH');
-          result = {
-            sucesso: true,
-            tipo: isSelect ? 'consulta' : 'execução',
-            registros: rows?.length || 0,
-            dados: rows?.slice?.(0, 50) || rows,
-            motivo
-          };
-        } catch (sqlError: any) {
-          console.error('SQL Error:', sqlError);
-          result = { sucesso: false, erro: sqlError.message, sql_enviado: sql.slice(0, 200) };
-        } finally {
-          if (sqlConn) await sqlConn.end().catch(() => {});
-        }
-        break;
-      }
-
-      // ========================================
-      // LISTAR ESTRUTURA DO BANCO
-      // ========================================
-      case "listar_estrutura_banco": {
-        const { tabela } = args;
-        const dbUrl = Deno.env.get('SUPABASE_DB_URL');
-        if (!dbUrl) { result = { erro: 'SUPABASE_DB_URL não configurado' }; break; }
-
-        let sqlConn;
-        try {
-          sqlConn = postgres(dbUrl, { max: 1, idle_timeout: 5 });
-
-          if (tabela) {
-            // Detalhes de uma tabela específica
-            const columns = await sqlConn.unsafe(`
-              SELECT column_name, data_type, is_nullable, column_default, 
-                     character_maximum_length, udt_name
-              FROM information_schema.columns 
-              WHERE table_schema = 'public' AND table_name = '${tabela.replace(/'/g, "''")}'
-              ORDER BY ordinal_position
-            `);
-
-            const constraints = await sqlConn.unsafe(`
-              SELECT tc.constraint_name, tc.constraint_type, kcu.column_name,
-                     ccu.table_name AS foreign_table, ccu.column_name AS foreign_column
-              FROM information_schema.table_constraints tc
-              JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name
-              LEFT JOIN information_schema.constraint_column_usage ccu ON tc.constraint_name = ccu.constraint_name
-              WHERE tc.table_schema = 'public' AND tc.table_name = '${tabela.replace(/'/g, "''")}'
-            `);
-
-            const indexes = await sqlConn.unsafe(`
-              SELECT indexname, indexdef FROM pg_indexes 
-              WHERE schemaname = 'public' AND tablename = '${tabela.replace(/'/g, "''")}'
-            `);
-
-            const policies = await sqlConn.unsafe(`
-              SELECT policyname, cmd, qual, with_check 
-              FROM pg_policies 
-              WHERE schemaname = 'public' AND tablename = '${tabela.replace(/'/g, "''")}'
-            `);
-
-            result = {
-              tabela,
-              colunas: columns,
-              constraints,
-              indices: indexes,
-              politicas_rls: policies,
-              total_colunas: columns.length
-            };
-          } else {
-            // Listar todas as tabelas
-            const tables = await sqlConn.unsafe(`
-              SELECT table_name, 
-                     (SELECT COUNT(*) FROM information_schema.columns c WHERE c.table_name = t.table_name AND c.table_schema = 'public') as column_count
-              FROM information_schema.tables t
-              WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-              ORDER BY table_name
-            `);
-
-            const views = await sqlConn.unsafe(`
-              SELECT table_name FROM information_schema.views WHERE table_schema = 'public' ORDER BY table_name
-            `);
-
-            const functions = await sqlConn.unsafe(`
-              SELECT routine_name, data_type as return_type
-              FROM information_schema.routines 
-              WHERE routine_schema = 'public' AND routine_type = 'FUNCTION'
-              ORDER BY routine_name
-            `);
-
-            result = {
-              tabelas: tables,
-              views: views,
-              funcoes: functions?.slice(0, 30),
-              total_tabelas: tables.length,
-              total_views: views.length,
-              total_funcoes: functions?.length || 0
-            };
-          }
-        } catch (sqlError: any) {
-          result = { sucesso: false, erro: sqlError.message };
-        } finally {
-          if (sqlConn) await sqlConn.end().catch(() => {});
         }
         break;
       }
@@ -1333,17 +993,22 @@ serve(async (req) => {
       if (authUser) user = authUser;
     }
 
+    // O atendimento automático é só para quem entrou na conta; visitantes vão direto ao suporte humano.
     if (!user) {
-      isGuest = true;
-      user = { id: `guest-${Date.now()}`, email: guestEmail };
+      return new Response(JSON.stringify({
+        conversationId: null,
+        requiresLogin: true,
+        response: buildWhatsAppEscalationResponse('Visitante sem login pediu ajuda pelo chat.', '', 'sem-login')
+      }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    console.log('📩 Mensagem:', { userId: user.id, isGuest, msg: incomingText.slice(0, 100), attachments: incomingAttachments.length });
+    console.log('📩 Mensagem:', { userId: user.id, attachments: incomingAttachments.length });
 
-    // Buscar ou criar conversa
+    // Buscar ou criar conversa — somente conversas do próprio cliente
     let conversation;
-    if (conversationId) {
-      const { data } = await supabase.from('support_conversations').select('*').eq('id', conversationId).single();
+    if (typeof conversationId === 'string' && /^[0-9a-f-]{36}$/i.test(conversationId)) {
+      const { data } = await supabase.from('support_conversations').select('*')
+        .eq('id', conversationId).eq('user_id', user.id).maybeSingle();
       conversation = data;
     }
 
@@ -1437,7 +1102,7 @@ Você é a IA de suporte do sistema DUB. Tem acesso ao banco de dados para CONSU
 ### 2. INVESTIGAÇÃO PROFUNDA
 - Se o problema é de agendamento → use \`verificar_configuracao_barbeiro\` + \`verificar_problema_global\`
 - Se o problema é de pagamento E O CLIENTE PERGUNTOU → use \`analisar_pagamentos_usuario\`
-- Se precisa de dados específicos → use \`consultar_tabela\` para QUALQUER tabela
+- Se precisa de dados que as ferramentas não trazem → escale para o WhatsApp
 - Se suspeita de bug → use \`verificar_problema_global\` para checar se é só esse cliente ou todos
 
 ### 3. PEDIR PRINTS E IMAGENS — INTELIGÊNCIA VISUAL 📸
@@ -1587,7 +1252,7 @@ ${APP_KNOWLEDGE}
           functionArgs.user_id = user.id;
         }
 
-        const result = await executeFunction(functionName, functionArgs, supabase, conversation.id);
+        const result = await executeFunction(functionName, functionArgs, supabase, conversation.id, { id: user.id, email: user.email });
 
         return {
           tool_call_id: toolCall.id,

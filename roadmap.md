@@ -3,10 +3,16 @@
 - [x] Proteger funções privadas do banco, cupons, créditos, liberação de dívidas, datas do suporte e criação de assinaturas.
 - [x] Proteger e disponibilizar os serviços de pagamento e avisos; testar recusas de acesso e atualizar os avisos correspondentes na aba Segurança.
 - [x] Conferir PIX na Woovi antes de aceitar uma notificação; preservar credenciais individuais.
-- [ ] Ferramentas amplas de consulta/alteração do suporte: restringir ou substituir; aguarda aprovação por mudar o atendimento público.
-- [ ] PIX Efí, cobrança de assinatura e cobrança legada do barbeiro: confirmar integrações e credenciais antes de alterar serviços compartilhados com o painel.
-- [ ] Consulta pública de cadastro, geocodificação e detalhes de ocupação: aguarda escolha de acesso público versus restrito.
-- [ ] Criação de permissões do dono de barbearia, confirmação de e-mail e primeiro corte antes de confirmar dinheiro: decisões de funcionamento aguardam o proprietário.
+- [x] Suporte automático: só para quem entrou na conta, somente dados do próprio cliente; consultas e alterações livres no banco removidas; visitante recebe o botão do WhatsApp. Testado sem login; conversa com cliente logado não exercitada (sem sessão disponível).
+- [x] PIX Efí: os dois serviços antigos não estavam publicados nem eram usados (0 credenciais, 0 cobranças); removidos deste projeto. Cobrança de agendamento antiga substituída pela regra segura (agendamento do próprio cliente, preço salvo).
+- [x] Cobrança PIX de plano: profissional precisa ser ativo e da mesma barbearia do plano.
+- [x] Horários: grade exige login e não informa mais a situação do agendamento de outra pessoa; conflito informa só o próximo horário livre.
+- [x] Localização: serviço pago só para endereço de barbearia cadastrada; demais endereços usam os serviços gratuitos.
+- [x] E-mails liberados na manutenção não podem ser assumidos no cadastro por WhatsApp.
+- [x] Dono de barbearia: resumo do profissional, créditos, pontos, pagamento de plano, uso de plano e invalidar indicação limitados à própria barbearia.
+- [ ] Dono de barbearia ainda lê a configuração geral de avisos/manutenção e altera o horário padrão antigo (compartilhados com o painel): aguarda decisão do proprietário.
+- [ ] Primeiro corte do plano antes de confirmar o dinheiro na barbearia: regra do proprietário; aviso aguarda aprovação para ser dispensado.
+- [ ] Consulta de cadastro já existente (e-mail, CPF, telefone) continua pública por ser necessária antes de criar a conta.
 - [ ] Ativar proteção contra senhas vazadas no Supabase externo; depende do proprietário.
 - [x] Restaurar a prévia: dependências completas, 44 páginas preservadas, verificação de tipos e testes aprovados; página inicial e navegação para login verificadas no computador e no celular.
 
